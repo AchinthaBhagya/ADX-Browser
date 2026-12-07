@@ -27,7 +27,8 @@ jobs:
 
       - name: Smoke test
         shell: pwsh
-        run: ./tools/smoke.ps1
+        run: ./tools/smoke.ps1 -Exe "windows/target/x86_64-pc-windows-msvc/release/adx.exe"
+
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
