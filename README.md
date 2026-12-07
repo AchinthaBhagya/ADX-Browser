@@ -1,339 +1,123 @@
-&#x20;\<p align="center">   \<img src="site/assets/adx-logo.png" width="96" alt="ADX Browser Logo"> \</p>
+<p align="center"><img src="site/assets/adx-logo.png" width="96" alt=""></p>
 
-\<h1 align="center">ADX Browser\</h1>
+<h1 align="center">ADX</h1>
 
-\<p align="center">   \<strong>Browse Faster. Stay Focused. Take Control.\</strong> \</p>
+<p align="center">A small, fast, quiet web browser for Windows.</p>
 
-\<p align="center">   A lightweight, privacy-focused desktop browser built for Windows by AnonDevX. \</p>
+<p align="center">
+  <a href="https://github.com/AchinthaBhagya/ADX-Browser/releases/latest/download/ADX-Setup.exe"><b>Download ADX Installer</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/AchinthaBhagya/ADX-Browser">Website</a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-\<p align="center">   \<a href="[https://github.com/AchinthaBhagya/ADX-Browser/releases/latest/download/ADX-Setup.exe](https://github.com/AchinthaBhagya/ADX-Browser/releases/latest/download/ADX-Setup.exe)">\<strong>Download ADX\</strong>\</a>   \&nbsp;·\&nbsp;   \<a href="[https://browser.anondevx.online/](https://browser.anondevx.online/)">Official Website\</a>   \&nbsp;·\&nbsp;   \<a href="CHANGELOG.md">Changelog\</a>   \&nbsp;·\&nbsp;   \<a href="ROADMAP.md">Roadmap\</a> \</p>
+<p align="center"><img src="site/assets/shots/vertical.webp" width="860" alt="ADX with tabs on the side"></p>
 
-\<p align="center">
-&#x20; \<img src="site/assets/shots/vertical.webp" width="860" alt="ADX Browser Interface">
-\</p>
+ADX is one window, one address field and your tabs. A compact Quick Launch screen, no toolbar clutter, no account, no sync, and no telemetry.
 
----
+It uses the Microsoft Edge WebView2 runtime that already ships with Windows,
+so the download is a single small exe instead of a second copy of Chromium.
+The shell around it is native Rust and a tiny HTML/CSS interface.
 
-## About ADX
+## What it does
 
-**ADX Browser** is a lightweight Windows desktop browser developed by **AnonDevX**, designed around simplicity, speed, privacy, and productivity.
+ADX uses Brave Search as the default search engine and includes a Quick Launch screen with one-click shortcuts to Brave Search, YouTube, GitHub, Wikipedia, ChatGPT, Reddit, Cloudflare and Stack Overflow. The sidebar footer also provides direct access to browsing history and the WebView2 downloads panel. Existing profile folders and saved credentials are migrated forward to ADX locations when possible; legacy data remains readable if a move is unavailable.
 
-Instead of unnecessary interface elements and complicated features, ADX focuses on providing a clean browsing experience with a minimal interface and useful built-in tools.
+- **Tabs on the side or on top.** Pin, drag to reorder, reopen closed tabs, fold the sidebar away (`Ctrl+B`), switch layouts (`Ctrl+Shift+S`).
+- **Tabs that sleep.** Restored tabs stay unloaded until you open them. Hidden tabs are paused after 5 minutes and unloaded after 30, and right away when Windows reports low memory. Tabs playing audio are left alone.
+- **Command bar.** `Ctrl+T`, `Ctrl+L` and `Ctrl+K` open one bar for addresses, searches, open tabs and history. Nothing is sent anywhere until you press Enter.
+- **Shield.** Blocks requests to known ad and tracking hosts when they come from another site. First-party content is never blocked. One click pauses it for a site.
+- **Clean links.** Strips `utm_*`, `fbclid`, `gclid` and similar parameters and skips known redirect wrappers.
+- **HTTPS first.** Plain http links are tried over https first, with a fallback for sites that have no working certificate.
+- **Global Privacy Control** header and property, on by default.
+- **Private tabs** (`Ctrl+Shift+N`) with their own cookie jar that is gone when the last private tab closes.
+- **Reading progress** in the tab row, picture-in-picture (`Ctrl+Shift+P`), dark and light themes.
+- **Updates** are checked once a day against signed release manifests and applied on the next launch. ADX never restarts itself.
 
-Built with a native Rust application shell and Microsoft Edge WebView2, ADX delivers a compact desktop browsing experience without bundling another full Chromium engine.
+## Install
 
-**Our goal is simple: make everyday browsing cleaner, faster, and more comfortable.**
+The Windows executable is `adx.exe`. New installs are registered as ADX; existing browser data is migrated into ADX profile folders on first launch.
 
-## Features
+Download `adx.exe` from the [latest release](https://github.com/AchinthaBhagya/ADX-Browser/releases/latest) and run it.
+It works as a portable app. To add it to the Start menu and the list of browsers in Windows Settings, use **Settings > System > Install** or run:
 
-### Browsing Experience
-
-- **Modern Interface** – Minimal, clean, and distraction-free design.
-- **Flexible Tabs** – Switch between vertical and horizontal tab layouts.
-- **Quick Launch** – Access your frequently used websites from one screen.
-- **Command Bar** – Search websites, URLs, open tabs, and browsing history from one place.
-- **Tab Management** – Pin, reorder, duplicate, close, and restore tabs.
-- **Tab Sleeping** – Automatically pause or unload inactive tabs to reduce resource usage.
-
-### Privacy & Security
-
-- **Lite Shield** – Blocks requests to known advertising and tracking hosts.
-- **Clean Links** – Removes common tracking parameters from URLs.
-- **HTTPS First** – Attempts secure HTTPS connections before falling back when necessary.
-- **Global Privacy Control** – Sends GPC privacy signals by default.
-- **Private Browsing** – Private tabs use a separate cookie jar that is removed when the last private tab closes.
-- **No ADX Telemetry** – ADX does not collect browsing activity or send analytics data.
-
-### Productivity
-
-- Browsing history panel.
-- Downloads panel.
-- Picture-in-Picture support.
-- Reading progress indicators.
-- Dark and light themes.
-- Keyboard shortcuts.
-- Optional Bitwarden integration.
-- Password management through the Passwords panel.
-
-### Automatic Updates
-
-ADX checks for signed updates once per day. Updates are verified before installation and applied on the next application launch. ADX does not automatically restart while you are browsing.
-
-## Quick Launch
-
-ADX includes shortcuts to popular websites:
-
-- Brave Search
-- YouTube
-- GitHub
-- Wikipedia
-- ChatGPT
-- Reddit
-- Cloudflare
-- Stack Overflow
-
-Brave Search is configured as the default search engine.
-
-## Installation
-
-### Download
-
-Download the latest Windows installer:
-
-[**Download ADX-Setup.exe**](https://github.com/AchinthaBhagya/ADX-Browser/releases/latest/download/ADX-Setup.exe)
-
-You can also download the portable executable `adx.exe` from the latest GitHub release.
-
-### System Requirements
-
-| Component        | Requirement             |
-| ---------------- | ----------------------- |
-| Operating System | Windows 10 / 11         |
-| Architecture     | x64                     |
-| Browser Engine   | Microsoft Edge WebView2 |
-| Runtime          | WebView2 Runtime        |
-| Application Core | Rust                    |
-
-WebView2 is already available on Windows 11 and most Windows 10 installations. ADX provides a download option if the runtime is missing.
-
-### Portable Installation
-
-ADX can also run as a portable application.
-
-To register ADX with Windows and add it to the Start menu, open ADX and navigate to:
-
-**Settings → System → Install**
-
-Alternatively, run:
-
-```bash
+```
 adx.exe --install
 ```
 
-To uninstall:
+`adx.exe --uninstall` (or Apps & features) removes it again.
 
-```bash
-adx.exe --uninstall
+Requirements: Windows 10 or 11, x64, and the WebView2 runtime (preinstalled on Windows 11 and on most Windows 10 systems; ADX offers the download if it is missing).
+
+The exe is not code-signed yet, so SmartScreen may show a warning the first time. Every release lists SHA-256 hashes in `SHA256SUMS`.
+
+## Keyboard
+
+| Action | Keys |
+|---|---|
+| Address / new tab / find a tab | `Ctrl+L` / `Ctrl+T` / `Ctrl+K` |
+| Close / reopen tab | `Ctrl+W` / `Ctrl+Shift+T` |
+| Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab`, `Ctrl+PgDn` / `Ctrl+PgUp` |
+| Jump to tab | `Ctrl+1` ... `Ctrl+8`, `Ctrl+9` for the last |
+| Back / forward | `Alt+Left` / `Alt+Right` |
+| Reload / hard reload | `Ctrl+R` / `Ctrl+Shift+R` |
+| History | `Ctrl+H` |
+| Downloads | `Ctrl+J` |
+| Private tab | `Ctrl+Shift+N` |
+| Duplicate tab | `Ctrl+Shift+D` |
+| Fold sidebar / tabs on top | `Ctrl+B` / `Ctrl+Shift+S` |
+| Picture-in-picture | `Ctrl+Shift+P` |
+| Find in page | `Ctrl+F` |
+| Settings | `Ctrl+,` |
+| DevTools | `F12` |
+
+## Build
+
+You need Rust (stable, MSVC toolchain) on Windows.
+
 ```
-
-> **Note:** The application and installer are not currently code-signed. Windows SmartScreen may display a security warning. Review the source code and release files before installation.
-
-## Keyboard Shortcuts
-
-| Action             | Shortcut                |
-| ------------------ | ----------------------- |
-| New Tab            | `Ctrl + T`              |
-| Address Bar        | `Ctrl + L`              |
-| Search Tabs        | `Ctrl + K`              |
-| Close Tab          | `Ctrl + W`              |
-| Reopen Closed Tab  | `Ctrl + Shift + T`      |
-| Next Tab           | `Ctrl + Tab`            |
-| Previous Tab       | `Ctrl + Shift + Tab`    |
-| Jump to Tab        | `Ctrl + 1` – `Ctrl + 9` |
-| Back               | `Alt + Left`            |
-| Forward            | `Alt + Right`           |
-| Reload             | `Ctrl + R`              |
-| Hard Reload        | `Ctrl + Shift + R`      |
-| History            | `Ctrl + H`              |
-| Downloads          | `Ctrl + J`              |
-| Private Tab        | `Ctrl + Shift + N`      |
-| Duplicate Tab      | `Ctrl + Shift + D`      |
-| Toggle Sidebar     | `Ctrl + B`              |
-| Switch Tab Layout  | `Ctrl + Shift + S`      |
-| Picture-in-Picture | `Ctrl + Shift + P`      |
-| Find in Page       | `Ctrl + F`              |
-| Settings           | `Ctrl + ,`              |
-| Developer Tools    | `F12`                   |
-
-## Technology Stack
-
-ADX is built using a lightweight native application architecture.
-
-| Technology              | Purpose                         |
-| ----------------------- | ------------------------------- |
-| Rust                    | Native application core         |
-| Microsoft Edge WebView2 | Browser rendering engine        |
-| HTML                    | User interface structure        |
-| CSS                     | Interface styling               |
-| JavaScript              | UI interactions                 |
-| Cargo                   | Build and dependency management |
-| Ed25519                 | Update signature verification   |
-
-The browser interface is embedded directly into the Windows executable. No separate Node.js build step is required.
-
-## Build From Source
-
-### Requirements
-
-- Windows 10 or Windows 11
-- Rust stable
-- MSVC C++ Build Tools
-- WebView2 Runtime
-
-### Build
-
-Clone the repository:
-
-```bash
-git clone https://github.com/AchinthaBhagya/ADX-Browser.git
-```
-
-Open the project directory:
-
-```bash
-cd ADX-Browser/windows
-```
-
-Build the application:
-
-```bash
+cd windows
 cargo build --release
 ```
 
-The release executable will be generated inside:
+The result is `windows/target/release/adx.exe`. The UI in `windows/ui` is plain HTML, CSS and JavaScript embedded into the exe at build time, so there is no Node step.
 
-```text
-windows/target/release/adx.exe
+The platform-independent parts (address parsing, link cleaning, Shield matching, update verification, history ranking) live in `windows/core` and their tests run anywhere:
+
 ```
-
-### Run Tests
-
-```bash
+cd windows
 cargo test -p adx-core
 ```
 
-### Development Environment
+`ADX_LOG=1` writes a log to `%LOCALAPPDATA%\ADX\logs`. `ADX_DEV=1` enables DevTools on the interface itself.
 
-Enable application logging:
+## Maintainer release setup
 
-```bash
-ADX_LOG=1
-```
+The updater checks this repository for signed releases. Before publishing releases, configure the `ADX_SIGNING_KEY` GitHub Actions secret with the private key matching `windows/core/src/update.rs` `PUBLIC_KEY`. Never commit the private signing key. The original upstream signing key is not available in this fork; generate a new keypair and update the public key before the first release.
 
-Enable DevTools for the browser interface:
+## How releases work
 
-```bash
-ADX_DEV=1
-```
+Bumping `version` in `windows/Cargo.toml` on `main` is the whole release process. The release workflow builds the exe, runs a smoke test on a Windows runner, writes `latest.json` with the version, download URL and SHA-256, signs it with an Ed25519 key (minisign format) and publishes a GitHub release. The app checks that manifest once a day, verifies the signature and the hash, refuses downgrades, replays and expired manifests, downloads the new exe next to the current one and swaps it in on the next start.
 
-Logs are stored in:
+## Known issues
 
-```text
-%LOCALAPPDATA%\ADX\logs\
-```
+- Only the Lite Shield level exists so far. A full filter-list engine is planned, see [ROADMAP.md](ROADMAP.md).
+- Extensions, bookmarks and split view are not included in this version. Password management is available through the Passwords panel; local credentials use Windows Credential Manager and optional Bitwarden integration is provided. Some Bitwarden vault operations remain limited; see the roadmap.
+- WebView2 is Edge's engine. One open page costs about what it costs in Edge; the savings come from tabs that are paused or unloaded.
+- The WebView2 runtime may send diagnostic data to Microsoft according to your Windows settings. ADX itself sends nothing besides the daily update check, which can be turned off.
 
-## Project Structure
+## Credits
 
-```text
-ADX-Browser/
-│
-├── windows/
-│   ├── app/
-│   │   └── Rust application
-│   ├── core/
-│   │   └── Browser core modules
-│   └── ui/
-│       ├── HTML
-│       ├── CSS
-│       └── JavaScript
-│
-├── site/
-│   ├── assets/
-│   ├── index.html
-│   ├── main.js
-│   └── style.css
-│
-├── installer/
-├── tools/
-│
-├── .github/
-│   └── workflows/
-│
-├── CHANGELOG.md
-├── ROADMAP.md
-├── CREDITS.md
-├── DEPENDENCIES.md
-├── LICENSE
-└── README.md
-```
+ADX rebrand and modifications by **AnonDevX**. The upstream project was created by **dr.v0id · TK NiRMAL**; original attribution and MIT terms are retained. Third-party code and data are listed in [CREDITS.md](CREDITS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
 
-## Automatic Update System
+Released under the [MIT License](LICENSE).
 
-ADX uses a signed release manifest to check for new versions.
 
-The update process:
+## Build the Windows installer
 
-1. Checks the latest release manifest.
-2. Verifies its Ed25519 signature.
-3. Validates the release version and SHA-256 hash.
-4. Downloads the verified update.
-5. Applies the update when ADX launches again.
-
-Updates are checked once daily. Automatic updates can be disabled through the application settings.
-
-## Current Limitations
-
-Some features are still under development.
-
-- Full filter-list ad-blocking engine is not included yet.
-- Browser extensions are not currently supported.
-- Native bookmarks are not included in this version.
-- Split-view browsing is not yet implemented.
-- Some Bitwarden vault operations remain limited.
-
-Check the [Roadmap](ROADMAP.md) for planned improvements.
-
-## Release & Installer
-
-ADX uses GitHub Actions to build and publish Windows releases.
-
-The **Build ADX Windows Installer** workflow generates:
-
-```text
-ADX-Setup.exe
-```
-
-To build an installer manually:
-
-1. Open the repository's GitHub Actions tab.
-2. Select **Build ADX Windows Installer**.
-3. Click **Run workflow**.
-4. Wait for the workflow to complete.
-5. Download the `ADX-Windows-Installer` artifact.
-
-Before publishing production updates, configure the `ADX_SIGNING_KEY` GitHub Actions secret with the private Ed25519 key matching the public key in `windows/core/src/update.rs`.
-
-Never commit the private signing key to the repository.
-
-## Privacy
-
-ADX is designed to keep browsing simple and private.
-
-- No ADX analytics or browsing-history collection.
-- No ADX account or cloud-sync requirement.
-- Private tabs use a separate cookie jar.
-- Local credentials are stored through Windows Credential Manager.
-- Daily update checks can be disabled.
-
-**Important:** Microsoft Edge WebView2 may send diagnostic information according to your Windows privacy settings. ADX cannot control all telemetry handled by the underlying WebView2 runtime.
-
-## Credits & License
-
-ADX Browser is developed and maintained by **AnonDevX**.
-
-Original upstream attribution and third-party acknowledgements are preserved in:
-
-- [CREDITS.md](CREDITS.md)
-- [DEPENDENCIES.md](DEPENDENCIES.md)
-
-ADX is released under the **MIT License**. See [LICENSE](LICENSE) for details.
-
----
-
-\<p align="center">
-&#x20; \<strong>ADX Browser\</strong>
-&#x20; \<br>
-&#x20; Designed & Developed by \<a href="[https://anondevx.pages.dev/](https://anondevx.pages.dev/)">AnonDevX\</a>
-&#x20; \<br>\<br>
-&#x20; \<sub>Built for a cleaner browsing experience.\</sub>
-\</p>
+The GitHub Actions workflow `Build ADX Windows Installer` creates `ADX-Setup.exe`.
+Open the repository's **Actions** tab, select **Build ADX Windows Installer**,
+choose **Run workflow**, and download the `ADX-Windows-Installer` artifact when
+the run succeeds. The installer is an unsigned Windows installer; SmartScreen
+may display a warning. Review the source and workflow before running it.
