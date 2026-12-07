@@ -29,7 +29,7 @@ pub fn acquire(urls: &[String]) -> Option<Guard> {
     if std::env::args().any(|a| a == "--smoke") {
         return Some(Guard(HANDLE::default()));
     }
-    let handle = unsafe { CreateMutexW(None, false, w!("Local\\VoidBrowserInstance")) }.ok()?;
+    let handle = unsafe { CreateMutexW(None, false, w!("Local\\ADXBrowserInstance")) }.ok()?;
     if unsafe { GetLastError() } != ERROR_ALREADY_EXISTS {
         return Some(Guard(handle));
     }

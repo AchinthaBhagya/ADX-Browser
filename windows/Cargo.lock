@@ -848,7 +848,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "url",
- "void-core",
+ "adx-core",
  "webview2-com",
  "windows",
  "windows-core",
@@ -857,7 +857,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "void-core"
+name = "adx-core"
 version = "0.1.0"
 dependencies = [
  "aes",

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use void_core::history::Entry;
+use adx_core::history::Entry;
 
 use crate::log::log;
 use crate::paths;
@@ -52,7 +52,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             schema: 1,
-            engine: "google".into(),
+            engine: "brave".into(),
             layout: "vertical".into(),
             folded: false,
             theme: "dark".into(),

@@ -10,9 +10,9 @@ use std::time::Instant;
 use serde_json::{Value, json};
 use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2;
 
-use void_core::bitwarden::client::{self, Account, Code, Device, Item, Pending, Session, Step};
-use void_core::bitwarden::crypto;
-use void_core::vault::{self, Login};
+use adx_core::bitwarden::client::{self, Account, Code, Device, Item, Pending, Session, Step};
+use adx_core::bitwarden::crypto;
+use adx_core::vault::{self, Login};
 
 use crate::app::{self, App};
 use crate::log::log;
@@ -441,7 +441,7 @@ fn export(app: &mut App) {
             if let Some(path) = dialog::save(
                 hwnd,
                 "Export passwords",
-                "void-passwords.csv",
+                "adx-passwords.csv",
                 "csv",
                 &filters,
             ) {
@@ -985,7 +985,7 @@ pub fn hello_changed(app: &mut App) {
 /// Smoke test: a save and delete through Credential Manager.
 pub fn smoke_roundtrip() -> bool {
     let login = Login {
-        origin: "https://smoke.void.test".into(),
+        origin: "https://smoke.adx.test".into(),
         username: "smoke".into(),
         password: "p4ss w0rd ü".into(),
         note: "note".into(),

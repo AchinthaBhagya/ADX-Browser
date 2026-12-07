@@ -92,7 +92,7 @@
 
   // Built before the page runs. The picker sits in the top layer, above
   // anything the page draws, in a closed shadow root the page cannot reach.
-  const host = make(document, 'void-accounts');
+  const host = make(document, 'adx-accounts');
   attr(host, 'popover', 'manual');
   attr(host, 'style', 'all:initial;position:fixed;inset:auto;margin:0;z-index:2147483647;display:none');
   const hostStyle = host.style;

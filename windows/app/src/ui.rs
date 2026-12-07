@@ -9,8 +9,8 @@ use windows::Win32::System::Com::StructuredStorage::CreateStreamOnHGlobal;
 use windows::Win32::UI::WindowsAndMessaging::{KillTimer, PostQuitMessage, SetTimer};
 use windows::core::{Interface, w};
 
-use void_core::address;
-use void_core::shield;
+use adx_core::address;
+use adx_core::shield;
 
 use crate::app::{self, App, Cmd, Insets, TIMER_SMOKE};
 use crate::log::log;
@@ -83,7 +83,7 @@ fn attach(app: &mut App, ctl: ICoreWebView2Controller) {
     }
     scheme::ASSETS.with(|a| a.borrow_mut().state = state(app).to_string());
     unsafe {
-        let _ = wv.Navigate(w!("void://ui/"));
+        let _ = wv.Navigate(w!("adx://ui/"));
     }
     app.ui = Some(View { ctl, wv });
     app.layout();
@@ -103,7 +103,7 @@ fn configure(
         s.SetAreDefaultContextMenusEnabled(false)?;
         s.SetIsStatusBarEnabled(false)?;
         s.SetIsZoomControlEnabled(false)?;
-        s.SetAreDevToolsEnabled(std::env::var_os("VOID_DEV").is_some())?;
+        s.SetAreDevToolsEnabled(std::env::var_os("ADX_DEV").is_some())?;
         s.SetAreDefaultScriptDialogsEnabled(false)?;
         if let Ok(s3) = s.cast::<ICoreWebView2Settings3>() {
             s3.SetAreBrowserAcceleratorKeysEnabled(false)?;
@@ -130,13 +130,13 @@ fn configure(
             })),
             &mut token,
         )?;
-        wv.AddWebResourceRequestedFilter(w!("void://*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?;
+        wv.AddWebResourceRequestedFilter(w!("adx://*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?;
 
         wv.add_NavigationStarting(
             &NavigationStartingEventHandler::create(Box::new(|_, args| {
                 let Some(args) = args else { return Ok(()) };
                 let uri = web::take(|p| args.Uri(p));
-                if !uri.starts_with("void://ui/") {
+                if !uri.starts_with("adx://ui/") {
                     args.SetCancel(true)?;
                     if uri.starts_with("http") {
                         app::run(move |app| {
@@ -168,7 +168,7 @@ fn configure(
             &WebMessageReceivedEventHandler::create(Box::new(|_, args| {
                 let Some(args) = args else { return Ok(()) };
                 let source = web::take(|p| args.Source(p));
-                if !source.starts_with("void://ui/") {
+                if !source.starts_with("adx://ui/") {
                     return Ok(());
                 }
                 let json = web::take(|p| args.WebMessageAsJson(p));
@@ -332,7 +332,7 @@ fn capture(app: &mut App, then: impl FnOnce(&mut App, Option<String>) + 'static)
                     s.get()
                 });
                 scheme::ASSETS.with(|a| a.borrow_mut().snap = Some((n, bytes)));
-                format!("void://ui/snap/{n}")
+                format!("adx://ui/snap/{n}")
             });
         if let Some(f) = later.borrow_mut().take() {
             app::run(move |app| f(app, url));
@@ -418,7 +418,7 @@ fn id_of(v: &Value) -> Option<u32> {
 fn set(app: &mut App, key: &str, v: &Value) {
     let s = &mut app.settings;
     match key {
-        "engine" => s.engine = v.as_str().unwrap_or("google").into(),
+        "engine" => s.engine = v.as_str().unwrap_or("brave").into(),
         "theme" => {
             s.theme = v.as_str().unwrap_or("dark").into();
             let theme = s.theme.clone();
@@ -568,6 +568,7 @@ fn on_message(app: &mut App, v: Value) {
                 "private" => Cmd::Private,
                 "palette" => Cmd::Palette,
                 "settings" => Cmd::Settings,
+                "history" => Cmd::History,
                 "fold" => Cmd::Fold,
                 "layout" => Cmd::ToggleLayout,
                 "reopen" => Cmd::Reopen,
@@ -613,7 +614,7 @@ fn on_message(app: &mut App, v: Value) {
             let Some(host) = app.active_tab().map(|t| t.host()).filter(|h| !h.is_empty()) else {
                 return;
             };
-            let site = void_core::domain::site(&host);
+            let site = adx_core::domain::site(&host);
             let s = &mut app.settings;
             let paused = if s.paused.contains(&site) {
                 s.paused.retain(|p| *p != site);
@@ -715,7 +716,7 @@ pub fn smoke_step(app: &mut App) {
         1 => {
             shot("browser.bmp");
             app.command(Cmd::NewTab);
-            send(app, json!({ "t": "smoke", "type": "void" }));
+            send(app, json!({ "t": "smoke", "type": "adx" }));
             next(1200);
         }
         2 => {
@@ -747,7 +748,7 @@ pub fn smoke_step(app: &mut App) {
             }
             // A sign-in on a real page: the form script reports it and the
             // save offer appears once the next page loads.
-            let form = "document.body.insertAdjacentHTML('beforeend','<form id=vf action=/ method=get><input type=email value=smoke@void.test><input type=password value=\"s3cret smoke\"><button>Sign in</button></form>');document.getElementById('vf').requestSubmit()";
+            let form = "document.body.insertAdjacentHTML('beforeend','<form id=vf action=/ method=get><input type=email value=smoke@adx.test><input type=password value=\"s3cret smoke\"><button>Sign in</button></form>');document.getElementById('vf').requestSubmit()";
             let params = json!({ "expression": form }).to_string();
             page::with_wv(app, |wv| {
                 web::cdp(wv, "Runtime.evaluate", &params);
@@ -771,7 +772,7 @@ pub fn smoke_step(app: &mut App) {
         }
         9 => {
             shot("passwords.bmp");
-            passwords::smoke_forget("https://example.com", "smoke@void.test");
+            passwords::smoke_forget("https://example.com", "smoke@adx.test");
             send(app, json!({ "t": "smoke", "close": true }));
             next(800);
         }

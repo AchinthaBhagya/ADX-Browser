@@ -8,7 +8,7 @@ static ENABLED: OnceLock<bool> = OnceLock::new();
 
 pub fn init(force: bool) {
     START.get_or_init(Instant::now);
-    ENABLED.get_or_init(|| force || std::env::var_os("VOID_LOG").is_some());
+    ENABLED.get_or_init(|| force || std::env::var_os("ADX_LOG").is_some());
 }
 
 pub fn elapsed_ms() -> u128 {
@@ -24,7 +24,7 @@ pub fn write(line: std::fmt::Arguments) {
     if let Ok(mut f) = OpenOptions::new()
         .create(true)
         .append(true)
-        .open(dir.join("void.log"))
+        .open(dir.join("adx.log"))
     {
         let _ = writeln!(f, "[{:>7} ms] {}", elapsed_ms(), line);
     }

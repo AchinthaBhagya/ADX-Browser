@@ -39,7 +39,7 @@ document.
 ## One environment
 
 All views share one `CoreWebView2Environment` and one browser process. The
-interface is served from a custom `void://ui/` scheme through
+interface is served from a custom `adx://ui/` scheme through
 `WebResourceRequested`, from files compiled into the exe. The first state
 snapshot is inlined into `index.html`, so the interface paints the real tab
 list on its first frame without a round trip.
@@ -71,7 +71,7 @@ state, so the dialog's own message loop never meets a borrowed state.
 A WebView2 controller is a separate HWND, so HTML cannot draw over a page.
 For transitions that move the page (layout changes, the command bar, the
 settings sheet) the host captures the page with `CapturePreview`, serves the
-JPEG as `void://ui/snap/N`, hides the real page and lets the interface
+JPEG as `adx://ui/snap/N`, hides the real page and lets the interface
 animate the picture. When the animation ends the interface sends `thaw` with
 the final page rectangle and the host shows the real page there.
 

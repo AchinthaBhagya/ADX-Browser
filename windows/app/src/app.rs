@@ -13,10 +13,10 @@ use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::Interface;
 
-use void_core::address::{self, Engine};
-use void_core::clean::Cleaner;
-use void_core::history::History;
-use void_core::shield::{Level, Lite};
+use adx_core::address::{self, Engine};
+use adx_core::clean::Cleaner;
+use adx_core::history::History;
+use adx_core::shield::{Level, Lite};
 
 use crate::log::log;
 use crate::page::{self, Life, Tab};
@@ -53,24 +53,24 @@ impl Insets {
     pub fn for_mode(layout: &str, folded: bool) -> Insets {
         if folded {
             Insets {
-                l: 8.0,
-                t: 40.0,
-                r: 8.0,
-                b: 8.0,
+                l: 10.0,
+                t: 46.0,
+                r: 10.0,
+                b: 10.0,
             }
         } else if layout == "horizontal" {
             Insets {
-                l: 8.0,
-                t: 84.0,
-                r: 8.0,
-                b: 8.0,
+                l: 10.0,
+                t: 90.0,
+                r: 10.0,
+                b: 10.0,
             }
         } else {
             Insets {
-                l: 256.0,
-                t: 40.0,
-                r: 8.0,
-                b: 8.0,
+                l: 268.0,
+                t: 46.0,
+                r: 10.0,
+                b: 10.0,
             }
         }
     }
@@ -416,7 +416,7 @@ impl App {
         let radius = if self.fullscreen.is_some() {
             0
         } else {
-            (10.0 * self.scale()).round() as i32
+            (16.0 * self.scale()).round() as i32
         };
         window::place_pages(self.pages, page, radius);
         let size = RECT {
@@ -540,12 +540,12 @@ impl App {
         address::resolve(input, self.engine())
     }
 
-    /// `void://` addresses are handled by the shell, never loaded in a page.
+    /// `adx://` addresses are handled by the shell, never loaded in a page.
     pub fn internal(&mut self, url: &str) -> bool {
-        if !url.starts_with("void://") {
+        if !url.starts_with("adx://") {
             return false;
         }
-        let what = if url.starts_with("void://passwords") {
+        let what = if url.starts_with("adx://passwords") {
             "passwords"
         } else {
             "settings"
@@ -813,7 +813,12 @@ pub fn main() -> i32 {
     };
     log!("webview2 runtime {engine_version}");
 
-    let settings: Settings = store::read("settings.json");
+    let mut settings: Settings = store::read("settings.json");
+    // Make Brave Search the default for both fresh and existing installations.
+    if settings.engine == "google" || settings.engine.is_empty() {
+        settings.engine = "brave".into();
+        store::write("settings.json", &settings);
+    }
     let session: Session = if a.smoke.is_some() {
         Session::default()
     } else {

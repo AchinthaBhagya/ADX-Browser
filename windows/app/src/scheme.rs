@@ -47,7 +47,7 @@ pub fn serve(env: &ICoreWebView2Environment, args: &ICoreWebView2WebResourceRequ
         return;
     };
     let uri = web::take(|p| unsafe { req.Uri(p) });
-    let Some(path) = uri.strip_prefix("void://ui") else {
+    let Some(path) = uri.strip_prefix("adx://ui") else {
         web::respond(env, args, 404, "text/plain", b"");
         return;
     };

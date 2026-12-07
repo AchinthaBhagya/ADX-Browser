@@ -5,9 +5,9 @@
 <p align="center">A small, fast, quiet web browser for Windows.</p>
 
 <p align="center">
-  <a href="https://github.com/AchinthaBhagya/void-browser/releases/latest/download/adx.exe"><b>Download adx.exe</b></a>
+  <a href="https://github.com/AchinthaBhagya/ADX-Browser/releases/latest/download/ADX-Setup.exe"><b>Download ADX Installer</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/AchinthaBhagya/void-browser">Website</a>
+  <a href="https://github.com/AchinthaBhagya/ADX-Browser">Website</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -22,7 +22,7 @@ The shell around it is native Rust and a tiny HTML/CSS interface.
 
 ## What it does
 
-ADX includes a Quick Launch screen with one-click shortcuts to Google, YouTube, GitHub and Wikipedia. The original profile and credential identifiers are retained so existing Void installations can keep their local data.
+ADX uses Brave Search as the default search engine and includes a Quick Launch screen with one-click shortcuts to Brave Search, YouTube, GitHub, Wikipedia, ChatGPT, Reddit, Cloudflare and Stack Overflow. The sidebar footer also provides direct access to browsing history and the WebView2 downloads panel. Existing profile folders and saved credentials are migrated forward to ADX locations when possible; legacy data remains readable if a move is unavailable.
 
 - **Tabs on the side or on top.** Pin, drag to reorder, reopen closed tabs, fold the sidebar away (`Ctrl+B`), switch layouts (`Ctrl+Shift+S`).
 - **Tabs that sleep.** Restored tabs stay unloaded until you open them. Hidden tabs are paused after 5 minutes and unloaded after 30, and right away when Windows reports low memory. Tabs playing audio are left alone.
@@ -37,9 +37,9 @@ ADX includes a Quick Launch screen with one-click shortcuts to Google, YouTube, 
 
 ## Install
 
-The Windows executable is `adx.exe`. New installs are registered as ADX; existing browser data remains in the legacy Void profile folders for continuity.
+The Windows executable is `adx.exe`. New installs are registered as ADX; existing browser data is migrated into ADX profile folders on first launch.
 
-Download `adx.exe` from the [latest release](https://github.com/AchinthaBhagya/void-browser/releases/latest) and run it.
+Download `adx.exe` from the [latest release](https://github.com/AchinthaBhagya/ADX-Browser/releases/latest) and run it.
 It works as a portable app. To add it to the Start menu and the list of browsers in Windows Settings, use **Settings > System > Install** or run:
 
 ```
@@ -87,14 +87,14 @@ The platform-independent parts (address parsing, link cleaning, Shield matching,
 
 ```
 cd windows
-cargo test -p void-core
+cargo test -p adx-core
 ```
 
-`VOID_LOG=1` writes a log to `%LOCALAPPDATA%\ADX\logs`. `VOID_DEV=1` enables DevTools on the interface itself.
+`ADX_LOG=1` writes a log to `%LOCALAPPDATA%\ADX\logs`. `ADX_DEV=1` enables DevTools on the interface itself.
 
 ## Maintainer release setup
 
-The updater checks this repository for signed releases. Before publishing releases, configure the `VOID_SIGNING_KEY` GitHub Actions secret with the private key matching `windows/core/src/update.rs` `PUBLIC_KEY`. Never commit the private signing key. The original upstream signing key is not available in this fork; generate a new keypair and update the public key before the first release.
+The updater checks this repository for signed releases. Before publishing releases, configure the `ADX_SIGNING_KEY` GitHub Actions secret with the private key matching `windows/core/src/update.rs` `PUBLIC_KEY`. Never commit the private signing key. The original upstream signing key is not available in this fork; generate a new keypair and update the public key before the first release.
 
 ## How releases work
 
@@ -103,13 +103,13 @@ Bumping `version` in `windows/Cargo.toml` on `main` is the whole release process
 ## Known issues
 
 - Only the Lite Shield level exists so far. A full filter-list engine is planned, see [ROADMAP.md](ROADMAP.md).
-- Extensions, bookmarks, split view and a password manager are not in this version. WebView2's own password saving is enabled for normal tabs.
+- Extensions, bookmarks and split view are not included in this version. Password management is available through the Passwords panel; local credentials use Windows Credential Manager and optional Bitwarden integration is provided. Some Bitwarden vault operations remain limited; see the roadmap.
 - WebView2 is Edge's engine. One open page costs about what it costs in Edge; the savings come from tabs that are paused or unloaded.
 - The WebView2 runtime may send diagnostic data to Microsoft according to your Windows settings. ADX itself sends nothing besides the daily update check, which can be turned off.
 
 ## Credits
 
-ADX rebrand and modifications by **AnonDevX**. The upstream Void Browser was created by **dr.v0id · TK NiRMAL**; original attribution and MIT terms are retained. Third-party code and data are listed in [CREDITS.md](CREDITS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
+ADX rebrand and modifications by **AnonDevX**. The upstream project was created by **dr.v0id · TK NiRMAL**; original attribution and MIT terms are retained. Third-party code and data are listed in [CREDITS.md](CREDITS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
 
 Released under the [MIT License](LICENSE).
 

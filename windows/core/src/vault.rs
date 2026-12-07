@@ -125,7 +125,7 @@ fn parse_bitwarden_json(text: &str) -> Result<Import, String> {
     let v: Value =
         serde_json::from_str(text).map_err(|_| "This JSON file is not a Bitwarden export.")?;
     if v["encrypted"] == true {
-        return Err("This is an encrypted Bitwarden export. Export again without a password, or sign in to Bitwarden in Void instead.".into());
+        return Err("This is an encrypted Bitwarden export. Export again without a password, or sign in to Bitwarden in ADX instead.".into());
     }
     let items = v["items"]
         .as_array()

@@ -1,4 +1,4 @@
-//! The parts of the Bitwarden client API Void uses: sign-in (with two-step
+//! The parts of the Bitwarden client API ADX uses: sign-in (with two-step
 //! login and new-device verification), token refresh, sync and creating a
 //! login item. Transport is supplied by the caller.
 
@@ -40,7 +40,7 @@ pub struct Device {
     pub version: String,
 }
 
-/// Two-step login methods Void can complete by typing a code.
+/// Two-step login methods ADX can complete by typing a code.
 pub const TWO_FACTOR_AUTHENTICATOR: u32 = 0;
 pub const TWO_FACTOR_EMAIL: u32 = 1;
 pub const TWO_FACTOR_YUBIKEY: u32 = 3;
@@ -753,7 +753,7 @@ mod tests {
     fn dev() -> Device {
         Device {
             id: "11111111-2222-3333-4444-555555555555".into(),
-            name: "Void".into(),
+            name: "ADX".into(),
             version: "0.2.0".into(),
         }
     }

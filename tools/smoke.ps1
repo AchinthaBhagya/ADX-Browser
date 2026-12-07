@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $Out = (New-Item -ItemType Directory -Force $Out).FullName
-$env:VOID_HOME = Join-Path $Out "profile"
+$env:ADX_HOME = Join-Path $Out "profile"
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $Exe -ArgumentList "--smoke", "`"$Out`"" -PassThru
 if (-not $p.WaitForExit(120000)) {
@@ -14,7 +14,7 @@ if (-not $p.WaitForExit(120000)) {
     Write-Host "timed out"
 }
 "exit code $($p.ExitCode) after $($watch.ElapsedMilliseconds) ms"
-$log = Join-Path $env:VOID_HOME "local\logs\void.log"
+$log = Join-Path $env:ADX_HOME "local\logs\adx.log"
 if (Test-Path $log) { Get-Content $log }
 
 Add-Type -AssemblyName System.Drawing
@@ -26,5 +26,5 @@ Get-ChildItem $Out -Filter *.bmp | ForEach-Object {
     Remove-Item $_.FullName
     "saved $png"
 }
-Remove-Item -Recurse -Force $env:VOID_HOME -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force $env:ADX_HOME -ErrorAction SilentlyContinue
 if ($p.ExitCode -ne 0) { throw "smoke test failed with exit code $($p.ExitCode)" }

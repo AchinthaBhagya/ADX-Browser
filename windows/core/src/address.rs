@@ -2,19 +2,19 @@ use url::Url;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Engine {
-    #[default]
+    /// Retained for parsing legacy settings; not offered in the UI.
     Google,
     DuckDuckGo,
+    #[default]
     Brave,
     Startpage,
     Bing,
 }
 
 impl Engine {
-    pub const ALL: [Engine; 5] = [
-        Engine::Google,
-        Engine::DuckDuckGo,
+    pub const ALL: [Engine; 4] = [
         Engine::Brave,
+        Engine::DuckDuckGo,
         Engine::Startpage,
         Engine::Bing,
     ];
@@ -59,7 +59,7 @@ const SCHEMES: &[&str] = &[
     "http",
     "https",
     "file",
-    "void",
+    "adx",
     "about",
     "data",
     "view-source",
@@ -276,7 +276,7 @@ mod tests {
             ("example.com.", "https://example.com./"),
             ("node.js", "https://node.js/"),
             ("go.dev", "https://go.dev/"),
-            ("void://settings", "void://settings"),
+            ("adx://settings", "adx://settings"),
             ("about:blank", "about:blank"),
             ("file:///C:/Users/me/a.html", "file:///C:/Users/me/a.html"),
             (
@@ -338,8 +338,8 @@ mod tests {
             Engine::Brave.search_url("a b&c"),
             "https://search.brave.com/search?q=a+b%26c"
         );
-        assert_eq!(Engine::from_id("google"), Engine::Google);
-        assert_eq!(Engine::from_id("nope"), Engine::Google);
+        assert_eq!(Engine::from_id("google"), Engine::Brave);
+        assert_eq!(Engine::from_id("nope"), Engine::Brave);
     }
 
     #[test]

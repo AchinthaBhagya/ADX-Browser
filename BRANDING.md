@@ -1,10 +1,15 @@
 # ADX Browser branding
 
-ADX Browser is a rebranded and modified derivative of the upstream Void Browser source.
-The original MIT license and upstream attribution in `CREDITS.md` are retained.
-The ADX emblem supplied by Achintha Bhagya Premarathna is used as the product logo.
+ADX Browser is the product name and the only user-facing application identity.
+The original MIT license and required upstream attribution are retained in
+`CREDITS.md` and `LICENSE`. The ADX emblem supplied by Achintha Bhagya
+Premarathna is used as the product logo.
 
-The application keeps the legacy `%APPDATA%\Void`, `%LOCALAPPDATA%\Void`, and
-Windows Credential Manager `Void:*` identifiers so existing profiles and saved
-credentials are not silently abandoned during the rebrand. New installations use
-`%LOCALAPPDATA%\Programs\ADX` and the `adx.exe` executable.
+New profile folders, logs, Windows credentials, registry entries, custom URL
+scheme, process mutex, Rust crate names, updater endpoints, and website links use
+ADX naming. On first launch, existing profile data is moved from legacy
+application folders when possible. Existing saved credentials remain readable
+through a compatibility fallback and new credentials use ADX identifiers.
+
+New installations use `%LOCALAPPDATA%\Programs\ADX` and the `adx.exe`
+executable.

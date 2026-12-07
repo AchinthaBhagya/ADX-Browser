@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Google is the default search engine for new installs. Existing settings are kept.
+- Brave Search is the default search engine for new and existing installs. The Quick Launch search shortcut now opens Brave Search.
 - Passwords: ADX offers to save a login after a successful sign-in and fills it from an account picker on the login field. Logins are stored in Windows Credential Manager, and showing, copying or exporting one asks for Windows Hello.
 - Passwords panel (`Ctrl+Shift+L`) to search, view, edit, add and delete logins, with import from Chrome, Edge, Brave, Firefox and Bitwarden exports and export to CSV.
 - Bitwarden built in: sign in to bitwarden.com, bitwarden.eu or a self-hosted server, with two-step login by authenticator app, email or YubiKey. Bitwarden logins show up in the account picker, new logins can be saved to Bitwarden, and the vault can be unlocked with Windows Hello.
@@ -23,3 +23,13 @@ First public build.
 - Pin, mute, reorder, reopen closed tabs, picture-in-picture, reading progress.
 - Signed daily update check with download in the background and swap on next start.
 - `--install` / `--uninstall` for Start menu and default-browser registration.
+
+
+## Unreleased — ADX UI refresh
+
+- Refreshed the browser chrome with the Arctic Blue / Obsidian visual theme.
+- Improved the address bar, tab rows, sidebar, panels, overlays and new-tab Quick Launch styling.
+- Added Quick Launch shortcuts for ChatGPT, Reddit, Cloudflare and Stack Overflow.
+- Added sidebar shortcuts for browsing history and downloads.
+- Aligned the native WebView2 page bounds with the refreshed UI spacing and corner radius.
+- Kept existing native browser actions and privacy behavior intact.

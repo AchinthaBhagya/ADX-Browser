@@ -6,7 +6,7 @@ Bug reports and small focused pull requests are welcome.
 
 - Open an issue first for anything larger than a fix, so we can agree on the
   shape before you spend time on it.
-- Void stays small on purpose. Features that add weight to every user (a
+- ADX stays small on purpose. Features that add weight to every user (a
   bundled engine, sync, accounts, telemetry) will not be merged.
 
 ## Building
@@ -16,7 +16,7 @@ has no Windows dependencies, so its tests run on any OS:
 
 ```
 cd windows
-cargo test -p void-core
+cargo test -p adx-core
 ```
 
 ## Pull requests

@@ -6,7 +6,7 @@ const host = window.chrome && window.chrome.webview;
 const send = (msg) => host && host.postMessage(msg);
 
 const app = $('#app');
-let state = window.__VOID__ || { tabs: [], active: null, nav: null, settings: {}, app: {} };
+let state = window.__ADX__ || { tabs: [], active: null, nav: null, settings: {}, app: {} };
 let overlay = null;      // 'cmd' | 'settings' | 'passwords' | 'menu' | 'morph' | null
 let pending = null;      // data for a UI-initiated overlay, applied when the host opens it
 let cmdMode = 'new';
@@ -59,7 +59,7 @@ function letter(t) {
 }
 
 function favHtml(t) {
-  if (t.fav) return `<span class="fav has-img"><img src="void://ui/fav/${esc(t.fav)}" alt=""></span>`;
+  if (t.fav) return `<span class="fav has-img"><img src="adx://ui/fav/${esc(t.fav)}" alt=""></span>`;
   const hue = [...(t.host || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
   return `<span class="fav" style="background:hsl(${hue} 45% 62%)">${esc(letter(t))}</span>`;
 }
@@ -951,6 +951,8 @@ $('#clear-history').onclick = () => send({ t: 'clearHistory' });
 $('#repo-btn').onclick = () => { closeOverlay(); send({ t: 'open', url: state.app.repo }); };
 $('#open-passwords').onclick = () => send({ t: 'cmd', name: 'passwords' });
 $('#pw-btn').onclick = () => send({ t: 'cmd', name: 'passwords' });
+$('#history-btn').onclick = () => send({ t: 'cmd', name: 'history' });
+$('#downloads-btn').onclick = () => send({ t: 'cmd', name: 'downloads' });
 for (const b of $$('[data-offer]')) b.addEventListener('click', () => send({ t: 'pw', op: 'offer', act: b.dataset.offer }));
 
 document.addEventListener('keydown', (e) => {

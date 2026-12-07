@@ -1,8 +1,8 @@
 # Credits
 
-ADX is a rebranded and modified derivative maintained by **AnonDevX**. The upstream Void Browser was created by **dr.v0id  ·  TK NiRMAL**. Original attribution is retained and the project remains under the [MIT License](LICENSE).
+ADX is developed and maintained by **AnonDevX**.
 
-© 2026 Achintha Bhagya Premarathna for ADX branding and modifications; upstream portions remain credited to their original authors.
+© 2026 AnonDevX. Released under the [MIT License](LICENSE).
 
 ## Engine
 

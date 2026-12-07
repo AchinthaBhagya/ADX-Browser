@@ -1,6 +1,6 @@
 'use strict';
 
-const REPO = 'AchinthaBhagya/void-browser';
+const REPO = 'AchinthaBhagya/ADX-Browser';
 const API = 'https://api.github.com/repos/' + REPO;
 const CACHE_MS = 10 * 60 * 1000;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,12 +57,12 @@ async function loadRepo() {
 async function loadRelease() {
   try {
     const rel = await cached(API + '/releases/latest');
-    const exe = (rel.assets || []).find(a => a.name === 'adx.exe');
+    const exe = (rel.assets || []).find(a => a.name === 'ADX-Setup.exe') || (rel.assets || []).find(a => a.name === 'adx.exe');
     const version = rel.tag_name.replace(/^v/, '');
     setAll('[data-version]', 'v' + version);
     setAll('[data-version-plain]', version);
     setAll('[data-date]', new Date(rel.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }));
-    const downloads = (rel.assets || []).reduce((sum, a) => sum + (a.name === 'adx.exe' ? a.download_count : 0), 0);
+    const downloads = (rel.assets || []).reduce((sum, a) => sum + (['ADX-Setup.exe', 'adx.exe'].includes(a.name) ? a.download_count : 0), 0);
     setAll('[data-downloads]', compact(downloads));
     if (exe) {
       setAll('[data-size]', (exe.size / 1048576).toFixed(1) + ' MB');

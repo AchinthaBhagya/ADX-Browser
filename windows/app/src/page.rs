@@ -16,8 +16,8 @@ use windows::Win32::System::Threading::{
 use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SetTimer};
 use windows::core::{BOOL, Interface, Result, w};
 
-use void_core::shield::{self, Level};
-use void_core::{address, domain};
+use adx_core::shield::{self, Level};
+use adx_core::{address, domain};
 
 use crate::app::{self, App, PRIVACY};
 use crate::log::log;
@@ -465,7 +465,7 @@ fn configure(
             &NavigationStartingEventHandler::create(Box::new(move |_, args| {
                 let Some(args) = args else { return Ok(()) };
                 let uri = web::take(|p| args.Uri(p));
-                if uri.starts_with("void://") {
+                if uri.starts_with("adx://") {
                     args.SetCancel(true)?;
                     app::run(move |app| {
                         app.internal(&uri);
@@ -877,7 +877,7 @@ fn filter(
 }
 
 /// Favicons are stored once per content hash and served to the UI as
-/// `void://ui/fav/<hash>`.
+/// `adx://ui/fav/<hash>`.
 fn favicon_store(bytes: Vec<u8>) -> String {
     let digest = Sha256::digest(&bytes);
     let hash: String = digest[..8].iter().map(|b| format!("{b:02x}")).collect();

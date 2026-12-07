@@ -3,8 +3,8 @@
 ## Reporting
 
 Please report security problems privately through GitHub's
-[security advisory form](https://github.com/AchinthaBhagya/void-browser/security/advisories/new)
-instead of a public issue. Include the Void version (Settings > About), the
+[security advisory form](https://github.com/AchinthaBhagya/ADX-Browser/security/advisories/new)
+instead of a public issue. Include the ADX version (Settings > About), the
 Windows build and, if you can, steps to reproduce.
 
 I will reply within a week. Fixes ship as a normal release, which installed
@@ -12,14 +12,14 @@ copies pick up through the updater.
 
 ## Scope
 
-In scope: the Void shell (window, interface, IPC between the interface and the
+In scope: the ADX shell (window, interface, IPC between the interface and the
 host, the updater, install and uninstall, Shield and link cleaning) and the
 password features (storage, the fill script injected into pages, import and
 export, and the Bitwarden client).
 
 Out of scope: bugs in the WebView2 runtime itself. Those go to Microsoft
 through the [Microsoft Security Response Center](https://msrc.microsoft.com/).
-Void picks up runtime fixes automatically because the runtime updates on its own.
+ADX picks up runtime fixes automatically because the runtime updates on its own.
 
 ## Update signing
 
@@ -37,11 +37,11 @@ What protects saved logins, and what does not:
   encrypted by Windows (DPAPI) for your account. That protects them from other
   Windows users and from someone who copies the disk without your Windows
   password. It does not protect them from a program already running as you,
-  which can read Credential Manager just like Void can. This is the same
+  which can read Credential Manager just like ADX can. This is the same
   boundary every Windows browser has.
 - **Windows Hello** is a check that you are at the keyboard before a password
   is shown, copied or exported. It is not encryption. If Hello is not set up,
-  Void says so once and goes ahead without it.
+  ADX says so once and goes ahead without it.
 - **Filling.** The fill script runs only in a page's top frame, before the
   page's own scripts. It keeps a random key that page scripts cannot read and
   takes every built-in it relies on at that moment, so a page cannot hook them
@@ -65,6 +65,6 @@ What protects saved logins, and what does not:
   fields are checked with HMAC-SHA256 before they are decrypted, and unknown
   encryption types are refused. The `rsa` crate carries RUSTSEC-2023-0071, a
   timing side channel in RSA decryption. Exploiting it needs an attacker who
-  can make the victim decrypt many chosen ciphertexts and time each one. Void
+  can make the victim decrypt many chosen ciphertexts and time each one. ADX
   decrypts organization keys locally, once per unlock, so it does not apply.
-- **Exports** are plain CSV. Void asks for Hello and warns before writing one.
+- **Exports** are plain CSV. ADX asks for Hello and warns before writing one.

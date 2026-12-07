@@ -2,10 +2,10 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' void: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' adx: data:">
 <title>ADX</title>
 <link rel="stylesheet" href="app.css">
-<script>window.__VOID__ = /*STATE*/null;</script>
+<script>window.__ADX__ = /*STATE*/null;</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -54,7 +54,7 @@
   <div class="edge" data-edge="bl"></div><div class="edge" data-edge="br"></div>
 
   <div id="nav" class="drag">
-    <div class="brand" aria-hidden="true"><img src="void://ui/adx-logo.webp" alt=""></div>
+    <div class="brand" aria-hidden="true"><img src="adx://ui/adx-logo.webp" alt=""></div>
     <button class="ib" id="back" title="Back (Alt+Left)"><svg><use href="#i-back"/></svg></button>
     <button class="ib" id="fwd" title="Forward (Alt+Right)"><svg><use href="#i-fwd"/></svg></button>
     <button class="ib" id="reload" title="Reload (Ctrl+R)"><svg><use href="#i-reload"/></svg></button>
@@ -80,6 +80,8 @@
     <button class="ib" id="private-btn" title="Private tab (Ctrl+Shift+N)"><svg><use href="#i-mask"/></svg></button>
     <button class="ib" id="layout-btn" title="Tabs on top or side (Ctrl+Shift+S)"><svg><use href="#i-layout"/></svg></button>
     <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
+    <button class="ib" id="history-btn" title="Browsing history (Ctrl+H)"><svg><use href="#i-clock"/></svg></button>
+    <button class="ib" id="downloads-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
     <span class="grow"></span>
     <button id="update-pill" hidden></button>
   </div>
@@ -102,14 +104,18 @@
 
   <main id="slot">
     <div id="empty">
-      <img class="adx-hero-logo" src="void://ui/adx-logo.webp" alt="ADX logo">
+      <img class="adx-hero-logo" src="adx://ui/adx-logo.webp" alt="ADX logo">
       <h1>ADX</h1>
-      <p class="tagline">PRIVATE. FAST. INTELLIGENT.</p>
+      <p class="tagline">PRIVATE BY DESIGN · BUILT FOR THE WEB</p>
       <div class="quick-launch" aria-label="Quick launch">
-        <button data-quick="https://www.google.com"><span>G</span>Google</button>
+        <button data-quick="https://search.brave.com"><span>B</span>Brave Search</button>
         <button data-quick="https://www.youtube.com"><span>▶</span>YouTube</button>
         <button data-quick="https://github.com"><span>⌘</span>GitHub</button>
         <button data-quick="https://www.wikipedia.org"><span>W</span>Wikipedia</button>
+        <button data-quick="https://chatgpt.com"><span>✳</span>ChatGPT</button>
+        <button data-quick="https://www.reddit.com"><span>r</span>Reddit</button>
+        <button data-quick="https://www.cloudflare.com"><span>◈</span>Cloudflare</button>
+        <button data-quick="https://stackoverflow.com"><span>⌘</span>Stack Overflow</button>
       </div>
       <p class="shortcuts"><kbd>Ctrl T</kbd> new tab <span>·</span> <kbd>Ctrl K</kbd> find a tab <span>·</span> <kbd>Ctrl ,</kbd> settings</p>
     </div>
@@ -139,7 +145,7 @@
       <div class="panel-body">
         <h3>General</h3>
         <div class="row col"><label>Search engine</label><div class="seg" data-set="engine">
-          <button data-v="google">Google</button><button data-v="duckduckgo">DuckDuckGo</button><button data-v="brave">Brave</button><button data-v="startpage">Startpage</button><button data-v="bing">Bing</button>
+          <button data-v="brave">Brave</button><button data-v="duckduckgo">DuckDuckGo</button><button data-v="startpage">Startpage</button><button data-v="bing">Bing</button>
         </div></div>
         <div class="row"><label>Tabs</label><div class="seg" data-act="layout">
           <button data-v="vertical">Side</button><button data-v="horizontal">Top</button>
@@ -191,7 +197,7 @@
 
         <h3>About</h3>
         <div class="about">
-          <div class="about-mark"><img src="void://ui/adx-logo.webp" alt="ADX"></div>
+          <div class="about-mark"><img src="adx://ui/adx-logo.webp" alt="ADX"></div>
           <div>
             <div class="about-name">ADX <span id="about-version"></span></div>
             <div class="about-credit" id="about-credit"></div>
@@ -226,7 +232,7 @@
         <div id="pw-empty" class="pw-empty" hidden>
           <svg><use href="#i-key"/></svg>
           <p>No saved passwords yet.</p>
-          <p class="note">ADX offers to save one when you sign in to a site. You can also import a CSV export from Chrome, Edge, Brave, Firefox or Bitwarden.</p>
+          <p class="note">ADX offers to save one when you sign in to a site. You can also import a supported browser or password-manager CSV export.</p>
         </div>
       </div>
     </div>

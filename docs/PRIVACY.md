@@ -3,7 +3,7 @@
 ## What ADX sends
 
 ADX itself makes one kind of request on its own: the daily update check to
-`github.com/AchinthaBhagya/void-browser/releases`. It sends a `ADX/<version>`
+`github.com/AchinthaBhagya/ADX-Browser/releases`. It sends a `ADX/<version>`
 user agent and nothing else. Turn it off in Settings > Updates.
 
 There is no telemetry, crash reporting, ADX account or sync. Typing in the

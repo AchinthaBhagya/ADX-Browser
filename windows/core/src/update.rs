@@ -5,8 +5,8 @@ use serde::Deserialize;
 pub const PUBLIC_KEY: &str = "RWQEk6x+uyPVAiKhSPi5Czxci7WQZecAgqwfa+a63wDIs5j3sEFxCar+";
 
 pub const MANIFEST_URL: &str =
-    "https://github.com/AchinthaBhagya/void-browser/releases/latest/download/latest.json";
-const DOWNLOAD_PREFIX: &str = "https://github.com/AchinthaBhagya/void-browser/releases/download/";
+    "https://github.com/AchinthaBhagya/ADX-Browser/releases/latest/download/latest.json";
+const DOWNLOAD_PREFIX: &str = "https://github.com/AchinthaBhagya/ADX-Browser/releases/download/";
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 pub struct Manifest {
@@ -87,14 +87,14 @@ pub fn newer(candidate: &str, current: &str) -> bool {
 mod tests {
     use super::*;
 
-    const KEY: &str = "RWQBbg4+qS+mzigMlTZpFRCr8UhWQzOUD2CaFSbmpz/6t48Y6t8GmDxU";
-    const BODY: &str = r#"{"version":"9.9.9","seq":42,"expires":4102444800,"url":"https://github.com/AchinthaBhagya/void-browser/releases/download/v9.9.9/adx.exe","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}
-"#;
-    const SIG: &str = "untrusted comment: signature from void release key CEA62FA93E0E6E01
-RUQBbg4+qS+mzkIQF7VRu5mrpnLaa5oRUuFa581LlH+ee4lWlIqLle78nUsh1A8piyUCzEM6xLhZyZAcIeP+RWvYB0I6o047mws=
-trusted comment: void 9.9.9
-pi5FFVGRXtMJlsPYqHDiBEqlHskrCXu26hU2/uYUx1rtvAnfTxhn3cDeROrLbCyxQo7LrNIiXEiBrgPgULzmAg==
-";
+    const KEY: &str = "RWRWR1qnVGNHTAOhB7/zzhC+HXDdGOdLwJln5NYwm6UNXx3chmQSVTG4";
+    const BODY: &str = concat!(r#"{"version":"9.9.9","seq":42,"expires":4102444800,"url":"https://github.com/AchinthaBhagya/ADX-Browser/releases/download/v9.9.9/adx.exe","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}"#, "\n");
+    const SIG: &str = concat!(
+        "untrusted comment: signature from ADX test release key 4C476354A75A4756\n",
+        "RURWR1qnVGNHTK9eG5mAPv/ciEtZ//3a4vJORpqb1iwcu6gXZZ0zguHRS93jAex9BKDf8tcfiX7ZAlitsb3LRMEHHq1TcTNU7AQ=\n",
+        "trusted comment: ADX 9.9.9\n",
+        "2sycgDlP2pck9gY49Eoyg2KsE1yIgmWBT7FsZELPujjBVtBK8MoTIOUlIJnUhGHjdSJA5NVmsP/Ftu0vF4dCCw==\n",
+    );
 
     #[test]
     fn versions() {

@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{KillTimer, PostMessageW, SetTimer, WM_CLOSE};
 
-use void_core::update;
+use adx_core::update;
 
 use crate::app::{self, App, TIMER_UPDATE, WM_UPDATE};
 use crate::log::log;

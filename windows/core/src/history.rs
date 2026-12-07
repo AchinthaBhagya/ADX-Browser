@@ -122,7 +122,7 @@ mod tests {
         h.visit("https://www.rust-lang.org/learn", "Learn Rust", 1500);
         h.visit("https://docs.rs/url", "url - Rust", 1500);
         h.visit("https://example.com/github-tips", "Tips", 1500);
-        h.visit("void://settings", "Settings", 1500);
+        h.visit("adx://settings", "Settings", 1500);
         h
     }
 

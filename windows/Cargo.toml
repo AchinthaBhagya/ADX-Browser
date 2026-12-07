@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 authors = ["Achintha Bhagya Premarathna"]
 license = "MIT"
-repository = "https://github.com/AchinthaBhagya/void-browser"
+repository = "https://github.com/AchinthaBhagya/ADX-Browser"
 
 [profile.release]
 opt-level = 3

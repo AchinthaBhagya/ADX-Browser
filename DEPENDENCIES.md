@@ -26,7 +26,7 @@ Build only:
 |---|---|---|
 | winresource | Icon and version info in the exe | MIT |
 
-Runtime component not shipped with Void:
+Runtime component not shipped with ADX:
 
 | Component | License |
 |---|---|

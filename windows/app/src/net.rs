@@ -4,7 +4,7 @@ use std::io::Write;
 use windows::Win32::Networking::WinHttp::*;
 use windows::core::{PCWSTR, w};
 
-use void_core::bitwarden::client::{Request, Response, Transport};
+use adx_core::bitwarden::client::{Request, Response, Transport};
 
 use crate::info;
 use crate::web::hs;

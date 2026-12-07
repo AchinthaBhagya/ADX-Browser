@@ -37,7 +37,7 @@ pub fn create_environment(
     done: impl FnOnce(Result<ICoreWebView2Environment>) + 'static,
 ) -> Result<()> {
     let options = CoreWebView2EnvironmentOptions::default();
-    let scheme = CoreWebView2CustomSchemeRegistration::new("void".to_string());
+    let scheme = CoreWebView2CustomSchemeRegistration::new("adx".to_string());
     unsafe {
         scheme.set_treat_as_secure(true);
         scheme.set_has_authority_component(true);

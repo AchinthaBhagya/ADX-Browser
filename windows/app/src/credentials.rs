@@ -1,16 +1,17 @@
 //! Saved passwords live in Windows Credential Manager as generic credentials
-//! named `Void:<origin>|<username>`. Windows encrypts them for the signed-in
+//! named `ADX:<origin>|<username>`. Windows encrypts them for the signed-in
 //! user, and they show up under Windows Credentials where they can be removed.
 
 use windows::Win32::Foundation::FILETIME;
 use windows::Win32::Security::Credentials::*;
 use windows::core::PWSTR;
 
-use void_core::vault::{self, Login};
+use adx_core::vault::{self, Login};
 
 use crate::web::hs;
 
-const PREFIX: &str = "Void:";
+const PREFIX: &str = "ADX:";
+const LEGACY_PREFIX: &str = "Void:";
 
 pub struct Saved {
     pub login: Login,
@@ -65,47 +66,28 @@ fn delete(name: &str) -> Result<(), String> {
     }
 }
 
-/// Every saved login, sorted by site then username.
+/// Every saved login, sorted by site then username. Current and legacy
+/// identifiers are both enumerated so upgrades retain saved passwords.
 pub fn list() -> Vec<Saved> {
-    let mut count = 0u32;
-    let mut items: *mut *mut CREDENTIALW = std::ptr::null_mut();
-    let filter = hs(&format!("{PREFIX}http*"));
-    if unsafe { CredEnumerateW(&filter, None, &mut count, &mut items) }.is_err() {
-        return Vec::new();
-    }
     let mut out = Vec::new();
-    for i in 0..count as usize {
-        let c = unsafe { &**items.add(i) };
-        if c.Type != CRED_TYPE_GENERIC {
-            continue;
+    for prefix in [PREFIX, LEGACY_PREFIX] {
+        let mut count = 0u32;
+        let mut items: *mut *mut CREDENTIALW = std::ptr::null_mut();
+        let filter = hs(&format!("{prefix}http*"));
+        if unsafe { CredEnumerateW(&filter, None, &mut count, &mut items) }.is_err() { continue; }
+        for i in 0..count as usize {
+            let c = unsafe { &**items.add(i) };
+            if c.Type != CRED_TYPE_GENERIC { continue; }
+            let name = read_pwstr(c.TargetName);
+            let Some((origin, username)) = name.strip_prefix(prefix).and_then(|rest| rest.split_once('|')) else { continue; };
+            let bytes = if c.CredentialBlob.is_null() { &[][..] } else { unsafe { std::slice::from_raw_parts(c.CredentialBlob, c.CredentialBlobSize as usize) } };
+            let (password, note) = vault::unpack_secret(bytes);
+            out.push(Saved { login: Login { origin: origin.to_string(), username: username.to_string(), password, note }, modified: unix(c.LastWritten) });
         }
-        let name = read_pwstr(c.TargetName);
-        let Some((origin, username)) = name
-            .strip_prefix(PREFIX)
-            .and_then(|rest| rest.split_once('|'))
-        else {
-            continue;
-        };
-        let bytes = if c.CredentialBlob.is_null() {
-            &[][..]
-        } else {
-            unsafe { std::slice::from_raw_parts(c.CredentialBlob, c.CredentialBlobSize as usize) }
-        };
-        let (password, note) = vault::unpack_secret(bytes);
-        out.push(Saved {
-            login: Login {
-                origin: origin.to_string(),
-                username: username.to_string(),
-                password,
-                note,
-            },
-            modified: unix(c.LastWritten),
-        });
+        unsafe { CredFree(items as *const _) };
     }
-    unsafe { CredFree(items as *const _) };
-    out.sort_by(|a, b| {
-        (&a.login.origin, &a.login.username).cmp(&(&b.login.origin, &b.login.username))
-    });
+    out.sort_by(|a,b| (&a.login.origin,&a.login.username).cmp(&(&b.login.origin,&b.login.username)));
+    out.dedup_by(|a,b| a.login.origin == b.login.origin && a.login.username == b.login.username);
     out
 }
 
@@ -119,15 +101,18 @@ pub fn save(login: &Login) -> Result<(), String> {
 }
 
 pub fn remove(origin: &str, username: &str) -> Result<(), String> {
-    delete(&target(origin, username))
+    delete(&target(origin, username))?;
+    delete(&format!("{LEGACY_PREFIX}{origin}|{username}"))
 }
 
-/// Other secrets ADX keeps, such as the Bitwarden session. Named
-/// `Void:<name>`, which never starts with http so they stay out of `list`.
+/// Read current ADX secrets first, then fall back to legacy identifiers.
 pub fn read_secret(name: &str) -> Option<Vec<u8>> {
     let mut p: *mut CREDENTIALW = std::ptr::null_mut();
-    let name = hs(&format!("{PREFIX}{name}"));
-    unsafe { CredReadW(&name, CRED_TYPE_GENERIC, None, &mut p) }.ok()?;
+    let current = hs(&format!("{PREFIX}{name}"));
+    if unsafe { CredReadW(&current, CRED_TYPE_GENERIC, None, &mut p) }.is_err() {
+        let legacy = hs(&format!("{LEGACY_PREFIX}{name}"));
+        unsafe { CredReadW(&legacy, CRED_TYPE_GENERIC, None, &mut p) }.ok()?;
+    }
     let c = unsafe { &*p };
     let bytes = if c.CredentialBlob.is_null() {
         Vec::new()
@@ -144,5 +129,6 @@ pub fn write_secret(name: &str, label: &str, secret: &[u8]) -> Result<(), String
 }
 
 pub fn delete_secret(name: &str) -> Result<(), String> {
-    delete(&format!("{PREFIX}{name}"))
+    delete(&format!("{PREFIX}{name}"))?;
+    delete(&format!("{LEGACY_PREFIX}{name}"))
 }

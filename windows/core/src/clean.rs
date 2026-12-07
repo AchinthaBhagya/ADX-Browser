@@ -170,7 +170,7 @@ mod tests {
                 Some("http://example.com/?p=2"),
             ),
             ("ftp://example.com/?utm_source=x", None),
-            ("void://settings?utm_source=x", None),
+            ("adx://settings?utm_source=x", None),
             ("not a url", None),
             ("https://login.example.com/oauth?state=abc&code=xyz", None),
             (
