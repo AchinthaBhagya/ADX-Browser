@@ -33,11 +33,28 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
 
+     
       - name: Build installer
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist
+          New-Item -ItemType Directory -Force installer/dist/payload
+
+          Copy-Item `
+            "windows/target/x86_64-pc-windows-msvc/release/adx.exe" `
+            "installer/dist/payload/adx.exe"
+
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/ADX.iss
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup compilation failed"
+          }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ADX-Windows-Installer
+          path: installer/dist/ADX-Setup.exe
+
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
