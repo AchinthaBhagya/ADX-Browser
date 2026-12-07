@@ -41,3 +41,66 @@ The Windows executable is `adx.exe`. New installs are registered as ADX; existin
 
 Download `adx.exe` from the [latest release](https://github.com/AchinthaBhagya/ADX-Browser/releases/latest) and run it.
 It works as a portable app. To add it to the Start menu and the list of browsers in Windows Settings, use **Settings > System > Install** or run:
+`adx.exe --uninstall` (or Apps & features) removes it again.
+
+Requirements: Windows 10 or 11, x64, and the WebView2 runtime (preinstalled on Windows 11 and on most Windows 10 systems; ADX offers the download if it is missing).
+
+The exe is not code-signed yet, so SmartScreen may show a warning the first time. Every release lists SHA-256 hashes in `SHA256SUMS`.
+
+## Keyboard
+
+| Action | Keys |
+|---|---|
+| Address / new tab / find a tab | `Ctrl+L` / `Ctrl+T` / `Ctrl+K` |
+| Close / reopen tab | `Ctrl+W` / `Ctrl+Shift+T` |
+| Next / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab`, `Ctrl+PgDn` / `Ctrl+PgUp` |
+| Jump to tab | `Ctrl+1` ... `Ctrl+8`, `Ctrl+9` for the last |
+| Back / forward | `Alt+Left` / `Alt+Right` |
+| Reload / hard reload | `Ctrl+R` / `Ctrl+Shift+R` |
+| History | `Ctrl+H` |
+| Downloads | `Ctrl+J` |
+| Private tab | `Ctrl+Shift+N` |
+| Duplicate tab | `Ctrl+Shift+D` |
+| Fold sidebar / tabs on top | `Ctrl+B` / `Ctrl+Shift+S` |
+| Picture-in-picture | `Ctrl+Shift+P` |
+| Find in page | `Ctrl+F` |
+| Settings | `Ctrl+,` |
+| DevTools | `F12` |
+
+## Build
+
+You need Rust (stable, MSVC toolchain) on Windows.
+The result is `windows/target/release/adx.exe`. The UI in `windows/ui` is plain HTML, CSS and JavaScript embedded into the exe at build time, so there is no Node step.
+
+The platform-independent parts (address parsing, link cleaning, Shield matching, update verification, history ranking) live in `windows/core` and their tests run anywhere:
+`ADX_LOG=1` writes a log to `%LOCALAPPDATA%\ADX\logs`. `ADX_DEV=1` enables DevTools on the interface itself.
+
+## Maintainer release setup
+
+The updater checks this repository for signed releases. Before the first release, generate an Ed25519 keypair in minisign format, put the public key in `windows/core/src/update.rs` (`PUBLIC_KEY`) and store the private key in the `ADX_SIGNING_KEY` GitHub Actions secret. Never commit the private signing key.
+
+## How releases work
+
+Bumping `version` in `windows/Cargo.toml` on `main` is the whole release process. The release workflow builds the exe, runs a smoke test on a Windows runner, writes `latest.json` with the version, download URL and SHA-256, signs it with an Ed25519 key (minisign format) and publishes a GitHub release. The app checks that manifest once a day, verifies the signature and the hash, refuses downgrades, replays and expired manifests, downloads the new exe next to the current one and swaps it in on the next start.
+
+## Known issues
+
+- Only the Lite Shield level exists so far. A full filter-list engine is planned, see [ROADMAP.md](ROADMAP.md).
+- Extensions, bookmarks and split view are not included in this version. Password management is available through the Passwords panel; local credentials use Windows Credential Manager and optional Bitwarden integration is provided. Some Bitwarden vault operations remain limited; see the roadmap.
+- WebView2 is Edge's engine. One open page costs about what it costs in Edge; the savings come from tabs that are paused or unloaded.
+- The WebView2 runtime may send diagnostic data to Microsoft according to your Windows settings. ADX itself sends nothing besides the daily update check, which can be turned off.
+
+## Credits
+
+ADX is developed and maintained by **AnonDevX**. Third-party code and data are listed in [CREDITS.md](CREDITS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
+
+Released under the [MIT License](LICENSE).
+
+## Build the Windows installer
+
+The GitHub Actions workflow `Build ADX Windows Installer` creates `ADX-Setup.exe`.
+Open the repository's **Actions** tab, select **Build ADX Windows Installer**,
+choose **Run workflow**, and download the `ADX-Windows-Installer` artifact when
+the run succeeds. The installer is an unsigned Windows installer; SmartScreen
+may display a warning. Review the source and workflow before running it.
+
