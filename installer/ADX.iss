@@ -14,7 +14,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=dist
 OutputBaseFilename=ADX-Setup
-SetupIconFile=windows\app\assets\adx.ico
+
 UninstallDisplayIcon={app}\adx.exe
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
