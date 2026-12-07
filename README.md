@@ -12,7 +12,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-<p align="center"><img src="site/assets/shots/vertical.webp" width="860" alt="ADX with tabs on the side"></p>
+<p align="center"><img src="[site/assets/shots/vertical.webp](https://anondevx.online/adxbrowser.png)" width="860" alt="ADX with tabs on the side"></p>
 
 ADX is one window, one address field and your tabs. A compact Quick Launch screen, no toolbar clutter, no account, no sync, and no telemetry.
 
