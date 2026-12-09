@@ -65,14 +65,14 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 13px/1.4 var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; color: var(--text); font: 13px/1.4 var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
 svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px solid var(--hairline); border-radius: 4px; background: var(--surface); }
 :focus-visible { outline: 1.5px solid var(--accent); outline-offset: 1px; }
 
 
-#app { position: fixed; inset: 0; display: grid; transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+#app { position: fixed; inset: 0; display: grid; background: transparent; transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
 #app.booting { opacity: 0; transform: scale(.985); }
 
 /* Adjustable glass treatment for ADX browser chrome (not web page content). */
@@ -104,7 +104,7 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 #tabs-area { grid-area: tabs; view-transition-name: tabs; min-height: 0; min-width: 0; }
 #foot { grid-area: foot; view-transition-name: foot; display: flex; align-items: center; gap: 2px; padding: 6px 8px 10px 10px; }
 #caps { grid-area: caps; view-transition-name: caps; display: flex; align-items: stretch; justify-content: flex-end; position: relative; min-width: 0; }
-#slot { grid-area: slot; view-transition-name: slot; position: relative; margin: 0 var(--gap) var(--gap) 0; border-radius: var(--r-panel); background: var(--surface); outline: 1px solid var(--hairline); overflow: hidden; }
+#slot { grid-area: slot; view-transition-name: slot; position: relative; margin: 0 var(--gap) var(--gap) 0; border-radius: var(--r-panel); background: transparent; outline: 1px solid var(--hairline); overflow: hidden; }
 #app.horizontal #slot, #app.compact #slot { margin-left: var(--gap); }
 
 #app.compact #tabs-area, #app.compact #foot { display: none; }
@@ -124,7 +124,7 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 .ib[disabled] { opacity: .35; pointer-events: none; }
 .ib.on { color: var(--accent); }
 
-.brand { width: 22px; height: 22px; display: grid; place-items: center; margin-right: 8px; }
+.brand { width: 22px; height: 22px; display: grid; place-items: center; margin-right: 8px; background: transparent !important; outline: 0 !important; border: 0 !important; box-shadow: none !important; }
 .brand img { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(80,190,255,.28)); }
 .ring { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(from 200deg, var(--accent), var(--accent2), var(--accent)); -webkit-mask: radial-gradient(circle, transparent 4.2px, #000 4.8px); mask: radial-gradient(circle, transparent 4.2px, #000 4.8px); filter: drop-shadow(0 0 4px rgba(0, 224, 255, .45)); }
 
@@ -139,7 +139,11 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 #omni:hover { outline-color: color-mix(in srgb, var(--accent) 35%, var(--hairline)); }
 #app.horizontal #omni, #app.compact #omni { margin: 5px auto; width: min(680px, 100%); height: 32px; }
 #app.compact #omni { margin: 4px auto; }
-#omni .addr { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 12.5px var(--mono); letter-spacing: -.1px; }
+#omni .address-input { display:none; flex:1; min-width:0; width:100%; height:100%; border:0; outline:0; background:transparent; color:var(--text); font:12.5px var(--mono); letter-spacing:-.1px; user-select:text; }
+#omni .address-input::placeholder { color:var(--faint); font:13px var(--font); }
+#omni.editing .address-input { display:block; }
+#omni.editing .addr { display:none; }
+
 #omni .lead, #omni .rest { color: var(--faint); }
 #omni .site { color: var(--text); }
 #omni .ph { color: var(--faint); font-family: var(--font); font-size: 13px; }
@@ -303,7 +307,7 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 .chip button:hover { background: var(--hairline); }
 .chip svg { width: 11px; height: 11px; }
 .about { display: flex; gap: 14px; align-items: center; padding: 6px 0 4px; }
-.about-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 11px; background: var(--bg); outline: 1px solid var(--hairline); }
+.about-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 11px; background: transparent !important; outline: 0 !important; border: 0 !important; box-shadow: none !important; }
 .about-mark img { width: 38px; height: 38px; object-fit:contain; }
 .about-mark .ring { width: 26px; height: 26px; -webkit-mask: radial-gradient(circle, transparent 7px, #000 8px); mask: radial-gradient(circle, transparent 7px, #000 8px); }
 .about-name { font: 600 15px var(--font); }
@@ -474,8 +478,10 @@ body {
   height: 28px;
   margin-right: 7px;
   border-radius: 9px;
-  background: linear-gradient(145deg, rgba(89,199,255,.16), rgba(113,136,255,.10));
-  outline: 1px solid color-mix(in srgb, var(--accent) 28%, var(--hairline));
+  background: transparent !important;
+  outline: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 #nav .brand img {
@@ -612,7 +618,7 @@ body {
 #slot {
   margin: 0 var(--gap) var(--gap) 0;
   border-radius: 16px;
-  background: var(--surface);
+  background: transparent;
   outline: 1px solid color-mix(in srgb, var(--hairline) 90%, transparent);
   box-shadow: 0 12px 34px rgba(0,0,0,.13);
 }
@@ -853,3 +859,13 @@ body {
 .bookmark-copy strong { font-weight:600; color:var(--text); }
 .bookmark-copy small { color:var(--muted); font:11px var(--mono); }
 .bookmark-item:hover { border-color:color-mix(in srgb,var(--accent) 35%,var(--hairline)); }
+
+
+/* Custom new-tab wallpaper and stronger glass surfaces. */
+#empty.has-wallpaper { background-repeat:no-repeat; background-attachment:local; }
+#empty.has-wallpaper::before { display:none; }
+#empty.has-wallpaper .adx-hero-logo, #empty.has-wallpaper h1, #empty.has-wallpaper .tagline, #empty.has-wallpaper .shortcuts { filter:drop-shadow(0 2px 8px rgba(0,0,0,.7)); }
+#empty.has-wallpaper .quick-launch button { background:rgba(9,15,27,.62); backdrop-filter:blur(16px) saturate(145%); border-color:rgba(255,255,255,.18); }
+#empty.has-wallpaper .quick-launch button span { background:rgba(255,255,255,.12); }
+#omni { background:color-mix(in srgb, var(--surface) var(--glass-opacity), transparent); backdrop-filter:blur(var(--glass-blur)) saturate(150%); -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(150%); }
+.panel { background:color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter:blur(22px) saturate(145%); -webkit-backdrop-filter:blur(22px) saturate(145%); }

@@ -65,7 +65,7 @@
   <div id="omni" tabindex="0" title="Search or enter address (Ctrl+L)">
     <button id="bookmark-current" title="Bookmark this page"><svg><use href="#i-star"/></svg></button>
     <button id="shield" title="Shield"><svg><use href="#i-shield"/></svg><span class="count"></span></button>
-    <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter address</span></div>
+    <input id="address-input" class="address-input" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address" aria-label="Search or enter address">
     <span class="kbd">Ctrl L</span>
     <i class="load"></i>
   </div>
@@ -161,7 +161,7 @@
         <div class="glass-control">
           <div class="glass-label"><label for="glass-opacity">Transparency</label><output id="glass-opacity-value">68%</output></div>
           <input id="glass-opacity" class="range" type="range" min="0" max="100" step="1" value="68">
-          <p class="note">Adjust how transparent the browser interface looks. Higher values make the interface more solid.</p>
+          <p class="note">Adjust how transparent the browser interface looks. Higher values make the browser interface more transparent.</p>
         </div>
         <div class="glass-control">
           <div class="glass-label"><label for="glass-blur">Background blur</label><output id="glass-blur-value">18 px</output></div>
@@ -171,6 +171,10 @@
         <div class="row"><label>Glass presets</label><div class="seg" id="glass-presets">
           <button data-opacity="90" data-blur="8">Subtle</button><button data-opacity="68" data-blur="18">Balanced</button><button data-opacity="42" data-blur="26">Liquid</button>
         </div></div>
+        <h3>Home background</h3>
+        <div class="row"><label>Personal wallpaper</label><div class="seg"><button class="btn" id="wallpaper-pick">Choose image</button><button class="btn" id="wallpaper-reset">Reset</button></div></div>
+        <input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+        <p class="note">Choose an image from this PC for the new-tab screen. Images up to 3 MB are stored locally in this browser profile.</p>
 
         <h3>Privacy</h3>
         <div class="row"><label>Shield</label><div class="seg" data-set="shield">

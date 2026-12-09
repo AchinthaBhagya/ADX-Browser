@@ -561,7 +561,7 @@ impl App {
             .active
             .and_then(|a| self.tabs.iter().position(|t| t.id == a));
         match cmd {
-            Cmd::Focus => ui::open(self, if self.active.is_some() { "edit" } else { "new" }),
+            Cmd::Focus => ui::focus_address(self),
             Cmd::NewTab => ui::open(self, "new"),
             Cmd::Private => ui::open(self, "private"),
             Cmd::Palette => ui::open(self, "tabs"),

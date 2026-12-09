@@ -9,7 +9,7 @@ use crate::log::log;
 use crate::paths;
 
 pub const BG: COREWEBVIEW2_COLOR = COREWEBVIEW2_COLOR {
-    A: 255,
+    A: 0,
     R: 10,
     G: 11,
     B: 15,

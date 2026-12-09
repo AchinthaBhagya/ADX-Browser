@@ -22,6 +22,40 @@ let tabGroups = loadLocal(GROUP_KEY, {});
 function loadLocal(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
 function saveLocal(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('Could not save browser data'); } }
 
+const WALLPAPER_KEY = 'adx.homeWallpaper.v1';
+function applyHomeWallpaper() {
+  const data = localStorage.getItem(WALLPAPER_KEY);
+  const home = $('#empty');
+  if (!home) return;
+  if (data && data.startsWith('data:image/')) {
+    home.style.backgroundImage = `linear-gradient(rgba(5, 9, 18, .48), rgba(5, 9, 18, .58)), url(\"${data}\")`;
+    home.style.backgroundSize = 'cover';
+    home.style.backgroundPosition = 'center';
+    home.classList.add('has-wallpaper');
+  } else {
+    home.style.backgroundImage = '';
+    home.style.backgroundSize = '';
+    home.style.backgroundPosition = '';
+    home.classList.remove('has-wallpaper');
+  }
+}
+function openInlineAddress() {
+  if (overlay) closeOverlay();
+  const input = $('#address-input');
+  const active = state.tabs.find(t => t.active);
+  input.value = active?.url || '';
+  $('#omni').classList.add('editing');
+  input.focus(); input.select();
+}
+function commitInlineAddress() {
+  const input = $('#address-input');
+  const value = input.value.trim();
+  if (!value) return;
+  $('#omni').classList.remove('editing');
+  input.blur();
+  send({ t: 'nav', input: value, mode: 'edit' });
+}
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function svg(id) {
@@ -46,7 +80,7 @@ function applyMode() {
 function applyGlass() {
   const opacity = Math.max(0, Math.min(100, Number(state.settings.glassOpacity ?? 68)));
   const blur = Math.max(0, Math.min(30, Number(state.settings.glassBlur ?? 18)));
-  app.style.setProperty('--glass-opacity', `${opacity}%`);
+  app.style.setProperty('--glass-opacity', `${100 - opacity}%`);
   app.style.setProperty('--glass-blur', `${blur}px`);
   const op = $('#glass-opacity');
   const bl = $('#glass-blur');
@@ -254,9 +288,8 @@ function renderNav() {
   omni.classList.toggle('has-url', !!(n && n.url));
   omni.classList.toggle('loading', !!(n && n.loading));
   omni.classList.toggle('private', !!(n && n.private));
-  $('.lead', omni).textContent = n ? n.lead : '';
-  $('.site', omni).textContent = n ? n.site : '';
-  $('.rest', omni).textContent = n ? n.rest : '';
+  const addressInput = $('#address-input');
+  if (addressInput && document.activeElement !== addressInput) addressInput.value = n?.url || '';
   const active = state.tabs.find((t) => t.active);
   $('.load', omni).style.transform = `scaleX(${active && active.loading ? Math.max(0.08, active.progress) : 1})`;
 
@@ -345,6 +378,7 @@ function render() {
   renderNav();
   renderSettings();
   applyGlass();
+  applyHomeWallpaper();
   if (state.app.askInstall && !installShown) {
     installShown = true;
     toast('Install ADX for this user?', [
@@ -424,6 +458,11 @@ async function hostOpened(what, snap) {
   }
   if (what === 'passwords') {
     openPasswords();
+    return;
+  }
+  if (what === 'edit') {
+    app.classList.remove('dim');
+    openInlineAddress();
     return;
   }
   openCmd(what);
@@ -967,8 +1006,12 @@ $('#private-btn').onclick = () => send({ t: 'cmd', name: 'private' });
 $('#layout-btn').onclick = () => send({ t: 'cmd', name: 'layout' });
 $('#update-pill').onclick = () => send({ t: 'update', op: 'restart' });
 $('#shield').onclick = (e) => { e.stopPropagation(); send({ t: 'pause' }); };
-$('#omni').addEventListener('click', () => send({ t: 'cmd', name: 'edit' }));
-$('#omni').addEventListener('keydown', (e) => { if (e.key === 'Enter') send({ t: 'cmd', name: 'edit' }); });
+$('#omni').addEventListener('click', (e) => { if (e.target.id !== 'address-input') openInlineAddress(); });
+$('#address-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); commitInlineAddress(); }
+  else if (e.key === 'Escape') { e.preventDefault(); $('#omni').classList.remove('editing'); e.target.blur(); renderNav(); }
+});
+$('#address-input').addEventListener('blur', () => $('#omni').classList.remove('editing'));
 
 
 $('#settings').addEventListener('click', (e) => {
@@ -1051,6 +1094,21 @@ $('#bookmark-list').addEventListener('click', (e) => {
 });
 $('#groups-btn').onclick = manageActiveGroup;
 
+$('#wallpaper-pick').onclick = () => $('#wallpaper-file').click();
+$('#wallpaper-file').addEventListener('change', (e) => {
+  const file = e.target.files?.[0]; if (!file) return;
+  if (!/^image\/(png|jpeg|webp|avif)$/i.test(file.type)) { toast('Choose a PNG, JPG, WEBP or AVIF image'); e.target.value = ''; return; }
+  if (file.size > 3 * 1024 * 1024) { toast('Choose an image smaller than 3 MB'); e.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { localStorage.setItem(WALLPAPER_KEY, String(reader.result)); applyHomeWallpaper(); toast('Home background updated'); }
+    catch { toast('Could not save image. Try a smaller file.'); }
+  };
+  reader.onerror = () => toast('Could not read this image');
+  reader.readAsDataURL(file); e.target.value = '';
+});
+$('#wallpaper-reset').onclick = () => { localStorage.removeItem(WALLPAPER_KEY); applyHomeWallpaper(); toast('Default background restored'); };
+
 for (const b of $$('[data-offer]')) b.addEventListener('click', () => send({ t: 'pw', op: 'offer', act: b.dataset.offer }));
 
 document.addEventListener('keydown', (e) => {
@@ -1068,6 +1126,9 @@ if (host) {
         break;
       case 'open':
         hostOpened(m.what, m.snap);
+        break;
+      case 'focusAddress':
+        openInlineAddress();
         break;
       case 'morph':
         morph(m);
@@ -1111,6 +1172,7 @@ addEventListener('resize', () => requestAnimationFrame(reportLayout));
 
 applyMode();
 render();
+applyHomeWallpaper();
 requestAnimationFrame(() => {
   app.classList.remove('booting');
   send({ t: 'ready' });

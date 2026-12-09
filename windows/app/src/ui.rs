@@ -355,6 +355,13 @@ fn capture(app: &mut App, then: impl FnOnce(&mut App, Option<String>) + 'static)
     }
 }
 
+/// Focuses the inline address field without freezing the page or opening a search popup.
+pub fn focus_address(app: &mut App) {
+    if !app.ui_ready || app.fullscreen.is_some() { return; }
+    if let Some(ui) = &app.ui { ui.focus(); }
+    send(app, json!({ "t": "focusAddress" }));
+}
+
 /// Opens an overlay (command bar, palette, settings) over a snapshot of the page.
 pub fn open(app: &mut App, what: &str) {
     if !app.ui_ready || app.fullscreen.is_some() {

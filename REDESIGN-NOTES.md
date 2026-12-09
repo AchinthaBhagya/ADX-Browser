@@ -41,3 +41,10 @@ features in this build.
 - Existing installations that had Google selected are migrated to Brave Search on startup.
 - The Quick Launch Google shortcut has been replaced with Brave Search.
 - The browser rendering runtime remains Microsoft Edge WebView2; this change does not replace it with the Brave browser engine.
+
+
+## Glass, address bar and wallpaper update
+- Transparency slider now maps correctly: higher transparency means a clearer surface.
+- Address editing is inline in the omnibox; Ctrl+L and clicking the address field no longer open the command/search popup.
+- New-tab wallpaper can be selected from the local PC (PNG/JPG/WEBP/AVIF, up to 3 MB) and reset from Settings. Stored in the local browser profile only.
+- WebView2 UI background is configured as transparent to allow host content to show through transparent chrome surfaces. WebView2 backdrop blur cannot reliably sample pixels from a separate native WebView2 page surface; blur appearance is therefore strongest on the new-tab wallpaper and within browser UI surfaces.
