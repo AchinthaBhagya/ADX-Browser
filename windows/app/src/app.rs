@@ -877,22 +877,32 @@ pub fn main() -> i32 {
         app.active = Some(app.tabs[i].id);
     }
     let smoke = app.smoke.is_some();
-    APP.with(|cell| *cell.borrow_mut() = Some(app));
+    let startup_mode = app.settings.startup_mode.clone();
+    let startup_pages = app.settings.startup_pages.clone();
+    let has_tabs = !app.tabs.is_empty();
 
     let mut first = if !urls.is_empty() {
         urls
     } else if smoke {
         vec!["https://example.com/".into()]
-    } else if app.settings.startup_mode == "specific" {
-        app.settings.startup_pages.lines().map(str::trim).filter(|line| !line.is_empty()).map(|line| to_url(line)).filter(|url| !url.is_empty()).collect()
-    } else if app.settings.startup_mode == "continue" && !app.tabs.is_empty() {
+    } else if startup_mode == "specific" {
+        startup_pages
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(|line| to_url(line))
+            .filter(|url| !url.is_empty())
+            .collect()
+    } else if startup_mode == "continue" && has_tabs {
         Vec::new()
     } else {
         vec![String::new()]
     };
-    if first.is_empty() && app.tabs.is_empty() {
+    if first.is_empty() && !has_tabs {
         first.push(String::new());
     }
+
+    APP.with(|cell| *cell.borrow_mut() = Some(app));
     let started = web::create_environment(move |res| {
         run(move |app| match res {
             Ok(env) => {
