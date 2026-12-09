@@ -819,7 +819,7 @@ pub fn main() -> i32 {
         settings.engine = "brave".into();
         store::write("settings.json", &settings);
     }
-    let session: Session = if a.smoke.is_some() || settings.startup_mode != "continue" || !a.urls.is_empty() {
+    let session: Session = if a.smoke.is_some() {
         Session::default()
     } else {
         store::read("tabs.json")
@@ -877,32 +877,12 @@ pub fn main() -> i32 {
         app.active = Some(app.tabs[i].id);
     }
     let smoke = app.smoke.is_some();
-    let startup_mode = app.settings.startup_mode.clone();
-    let startup_pages = app.settings.startup_pages.clone();
-    let has_tabs = !app.tabs.is_empty();
-
-    let mut first = if !urls.is_empty() {
-        urls
-    } else if smoke {
-        vec!["https://example.com/".into()]
-    } else if startup_mode == "specific" {
-        startup_pages
-            .lines()
-            .map(str::trim)
-            .filter(|line| !line.is_empty())
-            .map(|line| to_url(line))
-            .filter(|url| !url.is_empty())
-            .collect()
-    } else if startup_mode == "continue" && has_tabs {
-        Vec::new()
-    } else {
-        vec![String::new()]
-    };
-    if first.is_empty() && !has_tabs {
-        first.push(String::new());
-    }
-
     APP.with(|cell| *cell.borrow_mut() = Some(app));
+
+    let mut first = urls;
+    if smoke {
+        first = vec!["https://example.com/".into()];
+    }
     let started = web::create_environment(move |res| {
         run(move |app| match res {
             Ok(env) => {

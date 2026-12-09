@@ -383,10 +383,6 @@ function renderOffer() {
 function renderSettings() {
   const s = state.settings;
   applyGlass();
-  const startupPages = $('#startup-pages');
-  if (startupPages && document.activeElement !== startupPages) startupPages.value = s.startupPages || '';
-  const startupRow = $('#startup-pages-row');
-  if (startupRow) startupRow.hidden = s.startupMode !== 'specific';
   const a = state.app;
   for (const seg of $$('#settings .seg')) {
     const key = seg.dataset.set;
@@ -1080,13 +1076,6 @@ $('#settings').addEventListener('click', (e) => {
   if (un) return send({ t: 'set', key: 'unpause', value: un.dataset.unpause });
   const nv = e.target.closest('[data-unnever]');
   if (nv) return send({ t: 'set', key: 'unnever', value: nv.dataset.unnever });
-  if (e.target.closest('#save-startup-pages')) {
-    const value = $('#startup-pages').value.split('\n').map(x => x.trim()).filter(Boolean).join('\n');
-    state.settings.startupPages = value;
-    send({ t: 'set', key: 'startupPages', value });
-    toast('Startup pages saved');
-    return;
-  }
   if (e.target.closest('[data-close]')) return closeOverlay();
 });
 

@@ -41,10 +41,6 @@ pub struct Settings {
     pub bitwarden_hello: bool,
     /// Random id Bitwarden knows this install by. Not a secret.
     pub device_id: String,
-    /// "newtab" | "continue" | "specific"
-    pub startup_mode: String,
-    /// Newline-separated URLs opened when startup_mode is "specific".
-    pub startup_pages: String,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -84,8 +80,6 @@ impl Default for Settings {
             never_save: Vec::new(),
             bitwarden_hello: true,
             device_id: String::new(),
-            startup_mode: "newtab".into(),
-            startup_pages: String::new(),
         }
     }
 }
