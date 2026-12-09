@@ -886,7 +886,8 @@ pub fn main() -> i32 {
     } else if has_restored_tabs {
         Vec::new()
     } else {
-        vec![String::new()]
+        // Start on the home surface without creating an unwanted blank tab.
+        Vec::new()
     };
     // Move App only after required values have been computed.
     APP.with(|cell| *cell.borrow_mut() = Some(app));
