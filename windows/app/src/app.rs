@@ -819,7 +819,7 @@ pub fn main() -> i32 {
         settings.engine = "brave".into();
         store::write("settings.json", &settings);
     }
-    // Restore the previous session by default. Startup-page preferences were removed.
+    // Restore the previous session by default.
     let session: Session = if a.smoke.is_some() || !a.urls.is_empty() {
         Session::default()
     } else {
@@ -888,7 +888,7 @@ pub fn main() -> i32 {
     } else {
         vec![String::new()]
     };
-    // Move App only after all startup decisions have been computed.
+    // Move App only after required values have been computed.
     APP.with(|cell| *cell.borrow_mut() = Some(app));
     let started = web::create_environment(move |res| {
         run(move |app| match res {
