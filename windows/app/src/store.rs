@@ -16,6 +16,10 @@ pub struct Settings {
     pub folded: bool,
     /// "system" | "dark" | "light"
     pub theme: String,
+    /// Glass UI opacity, 0-100 (higher is less transparent).
+    pub glass_opacity: u64,
+    /// Glass UI backdrop blur in pixels, 0-30.
+    pub glass_blur: u64,
     pub shield: String,
     pub paused: Vec<String>,
     pub gpc: bool,
@@ -56,6 +60,8 @@ impl Default for Settings {
             layout: "vertical".into(),
             folded: false,
             theme: "dark".into(),
+            glass_opacity: 68,
+            glass_blur: 18,
             shield: "lite".into(),
             paused: Vec::new(),
             gpc: true,

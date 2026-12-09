@@ -63,6 +63,7 @@
   </div>
 
   <div id="omni" tabindex="0" title="Search or enter address (Ctrl+L)">
+    <button id="bookmark-current" title="Bookmark this page"><svg><use href="#i-star"/></svg></button>
     <button id="shield" title="Shield"><svg><use href="#i-shield"/></svg><span class="count"></span></button>
     <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter address</span></div>
     <span class="kbd">Ctrl L</span>
@@ -81,7 +82,9 @@
     <button class="ib" id="layout-btn" title="Tabs on top or side (Ctrl+Shift+S)"><svg><use href="#i-layout"/></svg></button>
     <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
     <button class="ib" id="history-btn" title="Browsing history (Ctrl+H)"><svg><use href="#i-clock"/></svg></button>
-    <button class="ib" id="downloads-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
+    <button class="ib" id="bookmark-btn" title="Bookmarks"><svg><use href="#i-star"/></svg></button>
+    <button class="ib" id="groups-btn" title="Tab groups"><svg><use href="#i-layout"/></svg></button>
+    <button class="ib" id="downloads-btn" title="Download Manager (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
     <span class="grow"></span>
     <button id="update-pill" hidden></button>
   </div>
@@ -154,6 +157,21 @@
           <button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="system">System</button>
         </div></div>
 
+        <h3>Glass appearance</h3>
+        <div class="glass-control">
+          <div class="glass-label"><label for="glass-opacity">Transparency</label><output id="glass-opacity-value">68%</output></div>
+          <input id="glass-opacity" class="range" type="range" min="0" max="100" step="1" value="68">
+          <p class="note">Adjust how transparent the browser interface looks. Higher values make the interface more solid.</p>
+        </div>
+        <div class="glass-control">
+          <div class="glass-label"><label for="glass-blur">Background blur</label><output id="glass-blur-value">18 px</output></div>
+          <input id="glass-blur" class="range" type="range" min="0" max="30" step="1" value="18">
+          <p class="note">Control the frosted-glass blur behind browser controls.</p>
+        </div>
+        <div class="row"><label>Glass presets</label><div class="seg" id="glass-presets">
+          <button data-opacity="90" data-blur="8">Subtle</button><button data-opacity="68" data-blur="18">Balanced</button><button data-opacity="42" data-blur="26">Liquid</button>
+        </div></div>
+
         <h3>Privacy</h3>
         <div class="row"><label>Shield</label><div class="seg" data-set="shield">
           <button data-v="off">Off</button><button data-v="lite">Lite</button>
@@ -207,6 +225,14 @@
         <p class="note">ADX has no accounts of its own, no sync and no telemetry. If you connect Bitwarden, ADX talks only to the server you chose. Pages are rendered by the Microsoft Edge WebView2 runtime, a shared system component, which may send diagnostic data to Microsoft according to your Windows settings.</p>
         <div class="row"><label>Source code, issues, releases</label><button class="btn" id="repo-btn"><svg><use href="#i-star"/></svg>GitHub</button></div>
       </div>
+    </div>
+  </section>
+
+  <section id="bookmarks" class="overlay" hidden>
+    <div class="panel wide">
+      <header><h2>Bookmarks</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
+      <div class="pw-bar"><label class="pw-search"><svg><use href="#i-search"/></svg><input id="bookmark-search" placeholder="Search bookmarks" spellcheck="false"></label><button class="btn accent" id="bookmark-add"><svg><use href="#i-plus"/></svg>Save current page</button></div>
+      <div class="panel-body"><ul id="bookmark-list" class="bookmark-list"></ul><div id="bookmark-empty" class="pw-empty" hidden><svg><use href="#i-star"/></svg><p>No bookmarks yet.</p><p class="note">Save the current page with the star button beside the address bar.</p></div></div>
     </div>
   </section>
 

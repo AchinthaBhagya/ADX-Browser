@@ -33,3 +33,11 @@ First public build.
 - Added sidebar shortcuts for browsing history and downloads.
 - Aligned the native WebView2 page bounds with the refreshed UI spacing and corner radius.
 - Kept existing native browser actions and privacy behavior intact.
+
+
+## v0.2.0 – Glass UI and productivity updates
+
+- Added adjustable glass transparency and backdrop blur controls with presets.
+- Added a local Bookmarks manager with search, save, open, and remove actions. Bookmarks are stored in the browser UI's local storage on this device.
+- Added lightweight tab-group labels with color markers; assign or remove the active tab's group from the Tab Groups control.
+- Clarified the existing WebView2 download dialog as the Download Manager (Ctrl+J). The download dialog is provided by WebView2; ADX does not yet provide a custom download history database or per-download controls.

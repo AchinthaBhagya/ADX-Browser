@@ -15,6 +15,12 @@ let cmdSel = 0;
 let completeSeq = 0;
 let hist = [];
 let dragging = null;
+const BOOKMARK_KEY = 'adx.bookmarks.v1';
+const GROUP_KEY = 'adx.tabGroups.v1';
+let bookmarks = loadLocal(BOOKMARK_KEY, []);
+let tabGroups = loadLocal(GROUP_KEY, {});
+function loadLocal(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
+function saveLocal(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('Could not save browser data'); } }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -35,6 +41,21 @@ function mode() {
 function applyMode() {
   app.classList.remove('vertical', 'horizontal', 'compact');
   app.classList.add(mode());
+}
+
+function applyGlass() {
+  const opacity = Math.max(0, Math.min(100, Number(state.settings.glassOpacity ?? 68)));
+  const blur = Math.max(0, Math.min(30, Number(state.settings.glassBlur ?? 18)));
+  app.style.setProperty('--glass-opacity', `${opacity}%`);
+  app.style.setProperty('--glass-blur', `${blur}px`);
+  const op = $('#glass-opacity');
+  const bl = $('#glass-blur');
+  if (op) op.value = String(opacity);
+  if (bl) bl.value = String(blur);
+  const ov = $('#glass-opacity-value');
+  const bv = $('#glass-blur-value');
+  if (ov) ov.textContent = `${opacity}%`;
+  if (bv) bv.textContent = `${blur} px`;
 }
 
 function insets() {
@@ -65,8 +86,10 @@ function favHtml(t) {
 }
 
 function tabHtml(t) {
+  const group = tabGroups[String(t.id)];
+  const groupMark = group ? `<i class="group-mark" title="${esc(group.name)}" style="--group-color:${esc(group.color)}"></i>` : '';
   const snd = t.audio ? `<button class="snd" data-mute title="${t.muted ? 'Unmute' : 'Mute'}">${svg(t.muted ? 'muted' : 'audio')}</button>` : '';
-  return `${favHtml(t)}<span class="ttl">${esc(t.title || t.url || 'New tab')}</span>${snd}<button class="x" title="Close (Ctrl+W)">${svg('x')}</button><i class="read"></i><i class="bar"></i>`;
+  return `${favHtml(t)}${groupMark}<span class="ttl">${esc(t.title || t.url || 'New tab')}</span>${snd}<button class="x" title="Close (Ctrl+W)">${svg('x')}</button><i class="read"></i><i class="bar"></i>`;
 }
 
 function rowClass(t, base) {
@@ -88,7 +111,7 @@ function renderTabs() {
     seen.add(t.id);
     let el = nodes.get(t.id);
     const kind = t.pinned ? 'pin' : 'tab';
-    const sig = JSON.stringify([t.title, t.url, t.fav, t.audio, t.muted, t.pinned]);
+    const sig = JSON.stringify([t.title, t.url, t.fav, t.audio, t.muted, t.pinned, tabGroups[String(t.id)] || null]);
     if (!el || el.dataset.kind !== kind) {
       el?.remove();
       el = document.createElement(t.pinned ? 'div' : 'li');
@@ -292,6 +315,7 @@ function renderOffer() {
 
 function renderSettings() {
   const s = state.settings;
+  applyGlass();
   const a = state.app;
   for (const seg of $$('#settings .seg')) {
     const key = seg.dataset.set;
@@ -317,8 +341,10 @@ function renderSettings() {
 let installShown = false;
 function render() {
   renderTabs();
+  renderBookmarks();
   renderNav();
   renderSettings();
+  applyGlass();
   if (state.app.askInstall && !installShown) {
     installShown = true;
     toast('Install ADX for this user?', [
@@ -328,6 +354,38 @@ function render() {
   }
 }
 
+
+function currentPage() { return state.nav && state.nav.url ? { url: state.nav.url, title: state.nav.title || state.nav.host || state.nav.url } : null; }
+function addBookmark() {
+  const page = currentPage();
+  if (!page || !/^https?:\/\//i.test(page.url)) return toast('Open a website before bookmarking');
+  const found = bookmarks.findIndex(b => b.url === page.url);
+  if (found >= 0) { bookmarks.splice(found, 1); toast('Bookmark removed'); }
+  else { bookmarks.unshift({ ...page, created: Date.now() }); toast('Bookmark saved'); }
+  saveLocal(BOOKMARK_KEY, bookmarks); renderBookmarks();
+}
+function renderBookmarks() {
+  const list = $('#bookmark-list'); if (!list) return;
+  const q = ($('#bookmark-search')?.value || '').trim().toLowerCase();
+  const rows = bookmarks.filter(b => `${b.title} ${b.url}`.toLowerCase().includes(q));
+  list.innerHTML = rows.map((b) => `<li class="bookmark-item"><button class="bookmark-open" data-bookmark-open="${esc(b.url)}"><span class="bookmark-star">${svg('star')}</span><span class="bookmark-copy"><strong>${esc(b.title)}</strong><small>${esc(b.url)}</small></span></button><button class="ib" data-bookmark-remove="${esc(b.url)}" title="Remove bookmark">${svg('x')}</button></li>`).join('');
+  $('#bookmark-empty').hidden = bookmarks.length !== 0;
+}
+function openBookmarks() { closeOverlay(); overlay = 'bookmarks'; app.classList.add('dim'); reveal($('#bookmarks')); renderBookmarks(); }
+function manageActiveGroup() {
+  const tab = state.tabs.find(t => t.id === state.active);
+  if (!tab) return toast('Open a tab first');
+  const existing = tabGroups[String(tab.id)];
+  const name = prompt(existing ? `Tab group name (currently ${existing.name}). Leave empty to remove:` : 'Enter a name for this tab group:');
+  if (name === null) return;
+  if (!name.trim()) delete tabGroups[String(tab.id)];
+  else {
+    const colors = ['#36c5f0','#a78bfa','#34d399','#f59e0b','#fb7185','#60a5fa'];
+    const color = existing?.color || colors[Object.keys(tabGroups).length % colors.length];
+    tabGroups[String(tab.id)] = { name: name.trim().slice(0, 24), color };
+  }
+  saveLocal(GROUP_KEY, tabGroups); renderTabs(); toast(name.trim() ? `Added to ${name.trim()}` : 'Tab group removed');
+}
 
 function showSnap(src) {
   const img = $('#snap');
@@ -944,6 +1002,34 @@ $('#settings').addEventListener('click', (e) => {
   if (e.target.closest('[data-close]')) return closeOverlay();
 });
 
+$('#settings').addEventListener('input', (e) => {
+  if (e.target.id === 'glass-opacity') {
+    state.settings.glassOpacity = Number(e.target.value);
+    applyGlass();
+  } else if (e.target.id === 'glass-blur') {
+    state.settings.glassBlur = Number(e.target.value);
+    applyGlass();
+  }
+});
+
+$('#settings').addEventListener('change', (e) => {
+  if (e.target.id === 'glass-opacity' || e.target.id === 'glass-blur') {
+    const key = e.target.id === 'glass-opacity' ? 'glassOpacity' : 'glassBlur';
+    send({ t: 'set', key, value: Number(e.target.value) });
+  }
+});
+
+$('#glass-presets').addEventListener('click', (e) => {
+  const preset = e.target.closest('button[data-opacity]');
+  if (!preset) return;
+  e.stopPropagation();
+  state.settings.glassOpacity = Number(preset.dataset.opacity);
+  state.settings.glassBlur = Number(preset.dataset.blur);
+  applyGlass();
+  send({ t: 'set', key: 'glassOpacity', value: state.settings.glassOpacity });
+  send({ t: 'set', key: 'glassBlur', value: state.settings.glassBlur });
+});
+
 $('#check-updates').onclick = () => send({ t: 'update', op: state.app.updateReady ? 'restart' : 'check' });
 $('#install-btn').onclick = () => send({ t: 'install' });
 $('#default-btn').onclick = () => send({ t: 'default' });
@@ -953,6 +1039,18 @@ $('#open-passwords').onclick = () => send({ t: 'cmd', name: 'passwords' });
 $('#pw-btn').onclick = () => send({ t: 'cmd', name: 'passwords' });
 $('#history-btn').onclick = () => send({ t: 'cmd', name: 'history' });
 $('#downloads-btn').onclick = () => send({ t: 'cmd', name: 'downloads' });
+$('#bookmark-current').onclick = (e) => { e.stopPropagation(); addBookmark(); };
+$('#bookmark-btn').onclick = openBookmarks;
+$('#bookmark-add').onclick = addBookmark;
+$('#bookmark-search').addEventListener('input', renderBookmarks);
+$('#bookmark-list').addEventListener('click', (e) => {
+  const open = e.target.closest('[data-bookmark-open]');
+  if (open) { closeOverlay(); send({ t: 'nav', input: open.dataset.bookmarkOpen, mode: 'new' }); return; }
+  const remove = e.target.closest('[data-bookmark-remove]');
+  if (remove) { bookmarks = bookmarks.filter(b => b.url !== remove.dataset.bookmarkRemove); saveLocal(BOOKMARK_KEY, bookmarks); renderBookmarks(); }
+});
+$('#groups-btn').onclick = manageActiveGroup;
+
 for (const b of $$('[data-offer]')) b.addEventListener('click', () => send({ t: 'pw', op: 'offer', act: b.dataset.offer }));
 
 document.addEventListener('keydown', (e) => {

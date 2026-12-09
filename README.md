@@ -12,7 +12,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-<p align="center"><img src="https://anondevx.online/adxbrowser.png" width="860" alt="ADX with tabs on the side"></p>
+<p align="center"><img src="site/assets/shots/vertical.webp" width="860" alt="ADX with tabs on the side"></p>
 
 ADX is one window, one address field and your tabs. A compact Quick Launch screen, no toolbar clutter, no account, no sync, and no telemetry.
 
@@ -22,7 +22,7 @@ The shell around it is native Rust and a tiny HTML/CSS interface.
 
 ## What it does
 
-ADX uses Brave Search as the default search engine and includes a Quick Launch screen with one-click shortcuts to Brave Search, YouTube, GitHub, Wikipedia, ChatGPT, Reddit, Cloudflare and Stack Overflow. The sidebar footer also provides direct access to browsing history and the WebView2 downloads panel. Existing profile folders and saved credentials are migrated into ADX locations when possible; older data remains readable if a move is unavailable.
+ADX uses Brave Search as the default search engine and includes a Quick Launch screen with one-click shortcuts to Brave Search, YouTube, GitHub, Wikipedia, ChatGPT, Reddit, Cloudflare and Stack Overflow. The sidebar footer also provides direct access to browsing history and the WebView2 downloads panel. Existing profile folders and saved credentials are migrated forward to ADX locations when possible; legacy data remains readable if a move is unavailable.
 
 - **Tabs on the side or on top.** Pin, drag to reorder, reopen closed tabs, fold the sidebar away (`Ctrl+B`), switch layouts (`Ctrl+Shift+S`).
 - **Tabs that sleep.** Restored tabs stay unloaded until you open them. Hidden tabs are paused after 5 minutes and unloaded after 30, and right away when Windows reports low memory. Tabs playing audio are left alone.
@@ -33,6 +33,10 @@ ADX uses Brave Search as the default search engine and includes a Quick Launch s
 - **Global Privacy Control** header and property, on by default.
 - **Private tabs** (`Ctrl+Shift+N`) with their own cookie jar that is gone when the last private tab closes.
 - **Reading progress** in the tab row, picture-in-picture (`Ctrl+Shift+P`), dark and light themes.
+- **Adjustable glass appearance.** Set interface transparency and backdrop blur independently, or choose Subtle, Balanced and Liquid presets.
+- **Bookmarks manager.** Save the current page, search saved bookmarks, reopen or remove entries. Bookmarks are stored locally in the ADX UI profile.
+- **Tab groups.** Assign a name and color marker to the active tab, or remove its group label from the Tab Groups control. Group labels are stored locally for the current tab IDs.
+- **Download manager.** `Ctrl+J` opens the Microsoft WebView2 download panel. ADX currently uses the built-in panel rather than a custom download database.
 - **Updates** are checked once a day against signed release manifests and applied on the next launch. ADX never restarts itself.
 
 ## Install
@@ -41,6 +45,11 @@ The Windows executable is `adx.exe`. New installs are registered as ADX; existin
 
 Download `adx.exe` from the [latest release](https://github.com/AchinthaBhagya/ADX-Browser/releases/latest) and run it.
 It works as a portable app. To add it to the Start menu and the list of browsers in Windows Settings, use **Settings > System > Install** or run:
+
+```
+adx.exe --install
+```
+
 `adx.exe --uninstall` (or Apps & features) removes it again.
 
 Requirements: Windows 10 or 11, x64, and the WebView2 runtime (preinstalled on Windows 11 and on most Windows 10 systems; ADX offers the download if it is missing).
@@ -70,14 +79,26 @@ The exe is not code-signed yet, so SmartScreen may show a warning the first time
 ## Build
 
 You need Rust (stable, MSVC toolchain) on Windows.
+
+```
+cd windows
+cargo build --release
+```
+
 The result is `windows/target/release/adx.exe`. The UI in `windows/ui` is plain HTML, CSS and JavaScript embedded into the exe at build time, so there is no Node step.
 
 The platform-independent parts (address parsing, link cleaning, Shield matching, update verification, history ranking) live in `windows/core` and their tests run anywhere:
+
+```
+cd windows
+cargo test -p adx-core
+```
+
 `ADX_LOG=1` writes a log to `%LOCALAPPDATA%\ADX\logs`. `ADX_DEV=1` enables DevTools on the interface itself.
 
 ## Maintainer release setup
 
-The updater checks this repository for signed releases. Before the first release, generate an Ed25519 keypair in minisign format, put the public key in `windows/core/src/update.rs` (`PUBLIC_KEY`) and store the private key in the `ADX_SIGNING_KEY` GitHub Actions secret. Never commit the private signing key.
+The updater checks this repository for signed releases. Before publishing releases, configure the `ADX_SIGNING_KEY` GitHub Actions secret with the private key matching `windows/core/src/update.rs` `PUBLIC_KEY`. Never commit the private signing key. The original upstream signing key is not available in this fork; generate a new keypair and update the public key before the first release.
 
 ## How releases work
 
@@ -92,9 +113,10 @@ Bumping `version` in `windows/Cargo.toml` on `main` is the whole release process
 
 ## Credits
 
-ADX is developed and maintained by **AnonDevX**. Third-party code and data are listed in [CREDITS.md](CREDITS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
+ADX rebrand and modifications by **AnonDevX**. The upstream project was created by **dr.v0id · TK NiRMAL**; original attribution and MIT terms are retained. Third-party code and data are listed in [CREDITS.md](CREDITS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
 
 Released under the [MIT License](LICENSE).
+
 
 ## Build the Windows installer
 
@@ -104,3 +126,6 @@ choose **Run workflow**, and download the `ADX-Windows-Installer` artifact when
 the run succeeds. The installer is an unsigned Windows installer; SmartScreen
 may display a warning. Review the source and workflow before running it.
 
+## Glass appearance
+
+ADX includes adjustable interface transparency, backdrop blur, and three presets. Values are stored in local settings.
