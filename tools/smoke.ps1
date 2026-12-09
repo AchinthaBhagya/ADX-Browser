@@ -10,9 +10,11 @@ $env:ADX_HOME = Join-Path $Out "profile"
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $Exe -ArgumentList "--smoke", "`"$Out`"" -PassThru
 if (-not $p.WaitForExit(120000)) {
-    Stop-Process -Id $p.Id -Force
-    Write-Host "timed out"
+    try { Stop-Process -Id $p.Id -Force -ErrorAction Stop } catch { }
+    $p.WaitForExit()
+    throw "smoke test timed out after 120 seconds"
 }
+$p.Refresh()
 "exit code $($p.ExitCode) after $($watch.ElapsedMilliseconds) ms"
 $log = Join-Path $env:ADX_HOME "local\logs\adx.log"
 if (Test-Path $log) { Get-Content $log }

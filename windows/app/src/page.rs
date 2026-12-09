@@ -440,6 +440,11 @@ fn configure(
     net: Rc<RefCell<Net>>,
 ) -> Result<()> {
     unsafe {
+        // A transparent page surface lets the native UI's home screen show
+        // through on blank tabs; normal web pages paint their own backgrounds.
+        if let Ok(c2) = ctl.cast::<ICoreWebView2Controller2>() {
+            c2.SetDefaultBackgroundColor(web::BG)?;
+        }
         let s = wv.Settings()?;
         s.SetAreDevToolsEnabled(true)?;
         s.SetIsStatusBarEnabled(true)?;

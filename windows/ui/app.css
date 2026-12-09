@@ -219,6 +219,7 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 #app.dim #snap { filter: brightness(.55) saturate(.85); transform: scale(.995); }
 
 #empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--muted); }
+#empty[hidden] { display: none !important; }
 #empty h1 { margin: 0; font: 650 30px var(--font); letter-spacing: 9px; color: var(--text); text-indent: 9px; }
 .adx-hero-logo { width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 8px 22px rgba(70,160,255,.18)); }
 #empty .tagline { margin-top: -8px; letter-spacing: 3px; font-size: 10px; color: var(--muted); }

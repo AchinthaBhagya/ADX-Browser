@@ -129,3 +129,5 @@ may display a warning. Review the source and workflow before running it.
 ## Glass appearance
 
 ADX includes adjustable interface transparency, backdrop blur, and three presets. Values are stored in local settings.
+
+

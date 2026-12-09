@@ -46,5 +46,5 @@ features in this build.
 ## Glass, address bar and wallpaper update
 - Transparency slider now maps correctly: higher transparency means a clearer surface.
 - Address editing is inline in the omnibox; Ctrl+L and clicking the address field no longer open the command/search popup.
-- New-tab wallpaper can be selected from the local PC (PNG/JPG/WEBP/AVIF, up to 3 MB) and reset from Settings. Stored in the local browser profile only.
+- New-tab wallpaper can be selected from the local PC (common browser-supported image formats) and reset from Settings. The original image blob is stored in IndexedDB in the local WebView2 browser profile; the UI Content Security Policy explicitly permits blob-backed background images.
 - WebView2 UI background is configured as transparent to allow host content to show through transparent chrome surfaces. WebView2 backdrop blur cannot reliably sample pixels from a separate native WebView2 page surface; blur appearance is therefore strongest on the new-tab wallpaper and within browser UI surfaces.
