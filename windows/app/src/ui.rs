@@ -271,6 +271,8 @@ pub fn state(app: &App) -> Value {
             "theme": s.theme,
             "glassOpacity": s.glass_opacity,
             "glassBlur": s.glass_blur,
+            "startupMode": s.startup_mode,
+            "startupPages": s.startup_pages,
             "shield": s.shield,
             "paused": s.paused,
             "gpc": s.gpc,
@@ -437,6 +439,11 @@ fn set(app: &mut App, key: &str, v: &Value) {
         }
         "glassOpacity" => s.glass_opacity = v.as_u64().unwrap_or(68).clamp(0, 100),
         "glassBlur" => s.glass_blur = v.as_u64().unwrap_or(18).clamp(0, 30),
+        "startupMode" => {
+            let mode = v.as_str().unwrap_or("newtab");
+            s.startup_mode = if ["newtab", "continue", "specific"].contains(&mode) { mode } else { "newtab" }.into();
+        }
+        "startupPages" => s.startup_pages = v.as_str().unwrap_or_default().to_string(),
         "shield" => s.shield = v.as_str().unwrap_or("lite").into(),
         "gpc" => s.gpc = v.as_bool().unwrap_or(true),
         "cleanUrls" => s.clean_urls = v.as_bool().unwrap_or(true),

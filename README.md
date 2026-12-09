@@ -129,3 +129,8 @@ may display a warning. Review the source and workflow before running it.
 ## Glass appearance
 
 ADX includes adjustable interface transparency, backdrop blur, and three presets. Values are stored in local settings.
+
+
+### Startup behavior
+
+Settings → On startup supports the new-tab page, restoring the previous session, or opening one or more custom URLs (one per line).

@@ -22,20 +22,54 @@ let tabGroups = loadLocal(GROUP_KEY, {});
 function loadLocal(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
 function saveLocal(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('Could not save browser data'); } }
 
-const WALLPAPER_KEY = 'adx.homeWallpaper.v1';
-function applyHomeWallpaper() {
-  const data = localStorage.getItem(WALLPAPER_KEY);
+const WALLPAPER_DB = 'adx-local-assets';
+const WALLPAPER_STORE = 'wallpapers';
+const WALLPAPER_KEY = 'home';
+let wallpaperObjectUrl = null;
+function openWallpaperDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) { reject(new Error('Local image storage is unavailable')); return; }
+    const request = indexedDB.open(WALLPAPER_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(WALLPAPER_STORE)) db.createObjectStore(WALLPAPER_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open local image storage'));
+  });
+}
+async function wallpaperDbAction(mode, value) {
+  const db = await openWallpaperDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(WALLPAPER_STORE, mode === 'get' ? 'readonly' : 'readwrite');
+    const store = tx.objectStore(WALLPAPER_STORE);
+    const request = mode === 'put' ? store.put(value, WALLPAPER_KEY) : mode === 'delete' ? store.delete(WALLPAPER_KEY) : store.get(WALLPAPER_KEY);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Local image storage failed'));
+    tx.oncomplete = () => db.close();
+    tx.onerror = () => { db.close(); reject(tx.error || new Error('Local image storage failed')); };
+  });
+}
+async function applyHomeWallpaper() {
   const home = $('#empty');
   if (!home) return;
-  if (data && data.startsWith('data:image/')) {
-    home.style.backgroundImage = `linear-gradient(rgba(5, 9, 18, .48), rgba(5, 9, 18, .58)), url(\"${data}\")`;
-    home.style.backgroundSize = 'cover';
-    home.style.backgroundPosition = 'center';
-    home.classList.add('has-wallpaper');
-  } else {
-    home.style.backgroundImage = '';
-    home.style.backgroundSize = '';
-    home.style.backgroundPosition = '';
+  try {
+    const blob = await wallpaperDbAction('get');
+    if (wallpaperObjectUrl) URL.revokeObjectURL(wallpaperObjectUrl);
+    wallpaperObjectUrl = blob instanceof Blob ? URL.createObjectURL(blob) : null;
+    if (wallpaperObjectUrl) {
+      home.style.backgroundImage = `linear-gradient(rgba(5, 9, 18, .38), rgba(5, 9, 18, .48)), url("${wallpaperObjectUrl}")`;
+      home.style.backgroundSize = 'cover';
+      home.style.backgroundPosition = 'center center';
+      home.classList.add('has-wallpaper');
+    } else {
+      home.style.backgroundImage = '';
+      home.style.backgroundSize = '';
+      home.style.backgroundPosition = '';
+      home.classList.remove('has-wallpaper');
+    }
+  } catch (err) {
+    console.warn('Could not load home wallpaper:', err);
     home.classList.remove('has-wallpaper');
   }
 }
@@ -349,6 +383,10 @@ function renderOffer() {
 function renderSettings() {
   const s = state.settings;
   applyGlass();
+  const startupPages = $('#startup-pages');
+  if (startupPages && document.activeElement !== startupPages) startupPages.value = s.startupPages || '';
+  const startupRow = $('#startup-pages-row');
+  if (startupRow) startupRow.hidden = s.startupMode !== 'specific';
   const a = state.app;
   for (const seg of $$('#settings .seg')) {
     const key = seg.dataset.set;
@@ -1042,6 +1080,13 @@ $('#settings').addEventListener('click', (e) => {
   if (un) return send({ t: 'set', key: 'unpause', value: un.dataset.unpause });
   const nv = e.target.closest('[data-unnever]');
   if (nv) return send({ t: 'set', key: 'unnever', value: nv.dataset.unnever });
+  if (e.target.closest('#save-startup-pages')) {
+    const value = $('#startup-pages').value.split('\n').map(x => x.trim()).filter(Boolean).join('\n');
+    state.settings.startupPages = value;
+    send({ t: 'set', key: 'startupPages', value });
+    toast('Startup pages saved');
+    return;
+  }
   if (e.target.closest('[data-close]')) return closeOverlay();
 });
 
@@ -1095,19 +1140,27 @@ $('#bookmark-list').addEventListener('click', (e) => {
 $('#groups-btn').onclick = manageActiveGroup;
 
 $('#wallpaper-pick').onclick = () => $('#wallpaper-file').click();
-$('#wallpaper-file').addEventListener('change', (e) => {
+$('#wallpaper-file').addEventListener('change', async (e) => {
   const file = e.target.files?.[0]; if (!file) return;
-  if (!/^image\/(png|jpeg|webp|avif)$/i.test(file.type)) { toast('Choose a PNG, JPG, WEBP or AVIF image'); e.target.value = ''; return; }
-  if (file.size > 3 * 1024 * 1024) { toast('Choose an image smaller than 3 MB'); e.target.value = ''; return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    try { localStorage.setItem(WALLPAPER_KEY, String(reader.result)); applyHomeWallpaper(); toast('Home background updated'); }
-    catch { toast('Could not save image. Try a smaller file.'); }
-  };
-  reader.onerror = () => toast('Could not read this image');
-  reader.readAsDataURL(file); e.target.value = '';
+  if (!file.type.startsWith('image/')) { toast('Please choose an image file'); e.target.value = ''; return; }
+  try {
+    // IndexedDB stores the original image Blob, avoiding the old 3 MB/localStorage limit.
+    await wallpaperDbAction('put', file);
+    await applyHomeWallpaper();
+    toast('Home background updated');
+  } catch (err) {
+    console.error('Could not save home background:', err);
+    toast('Could not save this image. Check available disk space and try again.');
+  }
+  e.target.value = '';
 });
-$('#wallpaper-reset').onclick = () => { localStorage.removeItem(WALLPAPER_KEY); applyHomeWallpaper(); toast('Default background restored'); };
+$('#wallpaper-reset').onclick = async () => {
+  try {
+    await wallpaperDbAction('delete');
+    await applyHomeWallpaper();
+    toast('Default background restored');
+  } catch (err) { console.error(err); toast('Could not reset home background'); }
+};
 
 for (const b of $$('[data-offer]')) b.addEventListener('click', () => send({ t: 'pw', op: 'offer', act: b.dataset.offer }));
 
